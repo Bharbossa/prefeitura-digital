@@ -1854,20 +1854,20 @@ async function imprimirAgendamento(id) {
                             const assuntoStr = (a.assunto || '').toLowerCase();
                             const secStr = (secretariaNomeStr || '').toLowerCase();
                             const isViagem = tipoStr.includes('viagem') || tipoStr.includes('marcação de viagem') || assuntoStr.includes('viagem');
-                            const isGaragem = secStr.includes('garagem') || a.secretaria_id == 22 || a.secretaria_id == 24 || isViagem;
+                            const isGaragem = secStr.includes('garagem') || a.secretaria_id == 24 || isViagem;
                             const isMaquina = tipoStr.includes('máquina') || tipoStr.includes('maquina') || tipoStr.includes('trator') || tipoStr.includes('açude') || tipoStr.includes('estrada') || assuntoStr.includes('maquina') || assuntoStr.includes('máquina') || assuntoStr.includes('trator') || assuntoStr.includes('arado') || assuntoStr.includes('açude') || assuntoStr.includes('barreiro');
                             const isAgricultura = secStr.includes('agricultura') || isMaquina;
-                            const isConfirmado = a.status && a.status.toLowerCase() === 'confirmado';
+                            const statusLow = (a.status || '').toLowerCase();
 
                             let avisoHtml = '';
-                            if (isGaragem && isViagem && isConfirmado) {
+                            if (isGaragem && isViagem && statusLow !== 'cancelado' && statusLow !== 'recusado') {
                                 avisoHtml += `
                                     <div style="background: #fef2f2; border: 2px dashed #ef4444; border-radius: 12px; padding: 18px 24px; margin-top: 20px; margin-bottom: 10px; text-align: center; box-shadow: 0 2px 8px rgba(239, 68, 68, 0.1);">
                                         <strong style="color: #dc2626; font-size: 1.2rem; display: block; margin-bottom: 6px; text-transform: uppercase;">
                                             ⚠️ ATENÇÃO - CONFIRMAÇÃO DE VIAGEM OBRIGATÓRIA
                                         </strong>
                                         <span style="color: #991b1b; font-weight: 700; font-size: 1.05rem; line-height: 1.5; display: block;">
-                                            O CIDADÃO DEVE COMPARECER À GARAGEM MUNICIPAL PARA CONFIRMAR SUA VIAGEM!
+                                            O CIDADÃO DEVE COMPARECER À GARAGEM MUNICIPAL PARA CONFIRMAR SUA VIAGEM COM 24 HORAS DE ANTECEDÊNCIA!
                                         </span>
                                     </div>
                                 `;

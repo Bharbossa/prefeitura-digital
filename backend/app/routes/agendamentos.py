@@ -132,9 +132,16 @@ def criar_agendamento(agend: AgendamentoCreate, current_user = Depends(get_curre
     # Identifica se a solicitação atual é de máquina agrícola (independente de qual máquina)
     is_solicitacao_maquina = is_maquina_agendamento(agend.secretaria_id, agend.tipo, agend.assunto, db_sql)
 
-    if agend.tipo == "Bolsa Família":
+    if agend.tipo == "Bolsa Família" or "bolsa" in tipo_lower:
+        data_hora_nova = agend.data_hora.replace(tzinfo=None)
+        if data_hora_nova.time() > time(11, 30):
+            raise HTTPException(
+                status_code=400,
+                detail="O horário limite para agendamento do Bolsa Família é até às 11:30. Após esse horário não é possível agendar."
+            )
+
         # Limite de 15 senhas por dia para o Bolsa Família
-        data_escolhida = agend.data_hora.date()
+        data_escolhida = data_hora_nova.date()
         inicio_dia = datetime.combine(data_escolhida, time.min)
         fim_dia = datetime.combine(data_escolhida, time.max)
         
@@ -149,7 +156,6 @@ def criar_agendamento(agend: AgendamentoCreate, current_user = Depends(get_curre
         if count >= 15:
             raise HTTPException(status_code=400, detail="Limite diário de 15 agendamentos para Bolsa Família atingido para esta data.")
             
-        data_hora_nova = agend.data_hora.replace(tzinfo=None)
         for a in agendamentos_ativos:
             if a.data_hora:
                 diff_segundos = abs((a.data_hora - data_hora_nova).total_seconds())

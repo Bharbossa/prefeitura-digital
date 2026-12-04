@@ -132,7 +132,7 @@ def get_confirmed_message(assunto: str, data_hora: str, is_garagem: bool = False
     if is_garagem:
         return (
             f"COLÔNIA DIGITAL: Seu agendamento ({assunto_str}) para {data_hora} foi CONFIRMADO!{detalhes_extra} "
-            f"ATENÇÃO - CONFIRMAÇÃO DE VIAGEM OBRIGATÓRIA: O CIDADÃO DEVE COMPARECER À GARAGEM MUNICIPAL PARA CONFIRMAR SUA VIAGEM!"
+            f"ATENÇÃO - CONFIRMAÇÃO DE VIAGEM OBRIGATÓRIA: O CIDADÃO DEVE COMPARECER À GARAGEM MUNICIPAL PARA CONFIRMAR SUA VIAGEM COM 24 HORAS DE ANTECEDÊNCIA!"
         )
     return f"COLÔNIA DIGITAL: Seu agendamento ({assunto_str}) para {data_hora} foi CONFIRMADO!{detalhes_extra}"
 
