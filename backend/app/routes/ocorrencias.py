@@ -19,6 +19,7 @@ router = APIRouter()
 
 @router.get("", response_model=List[OcorrenciaResponse])
 def get_current_ocorrencias(
+    status: Optional[str] = None,
     current_user = Depends(get_current_user),
     db_sql: Session = Depends(get_db)
 ):
@@ -58,6 +59,18 @@ def get_current_ocorrencias(
                 joinedload(Ocorrencia.secretaria),
                 joinedload(Ocorrencia.ficha_policial)
             ).filter(Ocorrencia.usuario_id == current_user.id)
+
+        if status and status.strip():
+            from ..models.schema import StatusOcorrencia
+            status_norm = status.strip().lower().replace(" ", "_")
+            status_map = {
+                "pendente": StatusOcorrencia.pendente,
+                "em_atendimento": StatusOcorrencia.em_atendimento,
+                "resolvido": StatusOcorrencia.resolvido,
+                "cancelado": StatusOcorrencia.cancelado,
+            }
+            if status_norm in status_map:
+                query = query.filter(Ocorrencia.status == status_map[status_norm])
         
         ocorrencias = query.order_by(Ocorrencia.data.desc()).all()
         

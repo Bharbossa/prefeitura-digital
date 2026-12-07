@@ -882,25 +882,3 @@ def get_users_heatmap(current_admin = Depends(get_general_admin), db_sql: Sessio
         "total_cadastrados": len(usuarios)
     }
 
-@router.post("/test-security-alert")
-def testar_alerta_seguranca_admin(
-    bg_tasks: BackgroundTasks,
-    current_admin = Depends(get_general_admin),
-    db_sql: Session = Depends(get_db)
-):
-    """
-    Endpoint exclusivo do Administrador Geral para testar o envio de SMS de segurança.
-    """
-    from ..utils.sms_service import notify_admin_security_alert_background
-    bg_tasks.add_task(
-        notify_admin_security_alert_background,
-        "Teste de Alerta de Segurança (Simulação)",
-        "127.0.0.1 (Ambiente de Teste)",
-        f"Alerta de teste disparado pelo Administrador Geral ({current_admin.nome or current_admin.email})."
-    )
-    return {
-        "status": "ok",
-        "message": "Teste de alerta de segurança disparado com sucesso em segundo plano.",
-        "detail": "SMS enviado exclusivamente para Administrador Geral."
-    }
-

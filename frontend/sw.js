@@ -1,4 +1,4 @@
-const CACHE_NAME = 'colonia-digital-v4';
+const CACHE_NAME = 'colonia-digital-v5';
 const ASSETS_TO_CACHE = [
   './index.html',
   './css/style.css',
@@ -6,10 +6,10 @@ const ASSETS_TO_CACHE = [
 ];
 
 self.addEventListener('install', event => {
+  self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(cache => {
-        // We use catch to avoid failing the whole install if one asset is missing
         return Promise.all(
           ASSETS_TO_CACHE.map(url => {
             return cache.add(url).catch(err => console.log('Failed to cache', url));
@@ -20,14 +20,19 @@ self.addEventListener('install', event => {
 });
 
 self.addEventListener('fetch', event => {
+  if (event.request.method !== 'GET') return;
+
+  // Network-first strategy: sempre entrega a versão mais recente do site quando online, com fallback offline
   event.respondWith(
-    caches.match(event.request)
-      .then(response => {
-        if (response) {
-          return response; // Return from cache
+    fetch(event.request)
+      .then(networkResponse => {
+        if (networkResponse && networkResponse.status === 200 && event.request.url.startsWith(self.location.origin)) {
+          const responseClone = networkResponse.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, responseClone)).catch(() => {});
         }
-        return fetch(event.request); // Fallback to network
+        return networkResponse;
       })
+      .catch(() => caches.match(event.request))
   );
 });
 
@@ -42,6 +47,6 @@ self.addEventListener('activate', event => {
           }
         })
       );
-    })
+    }).then(() => self.clients.claim())
   );
 });

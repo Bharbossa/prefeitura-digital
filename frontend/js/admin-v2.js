@@ -4279,20 +4279,19 @@ async function changeSubAdminPhone(adminId, currentPhone) {
 
     if (novoTelefone) {
         try {
-            const token = localStorage.getItem('token');
-            const res = await fetch(`${API_URL}/admin-users/secretaria-admins/${adminId}/telefone`, {
+            const res = await fetch(`${ADMIN_API}/users/secretaria-admins/${adminId}/telefone`, {
                 method: 'PATCH',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
+                    'Authorization': `Bearer ${getToken()}`
                 },
                 body: JSON.stringify({ novo_telefone: novoTelefone })
             });
 
             if (res.ok) {
                 Swal.fire('Sucesso!', 'Telefone atualizado com sucesso.', 'success');
-                if (document.getElementById('admins').classList.contains('active')) loadAdmins();
-                if (document.getElementById('usuarios-todos').classList.contains('active')) loadAllUsersCombined();
+                if (document.getElementById('admins')?.classList.contains('active')) loadAdmins();
+                if (document.getElementById('usuarios-todos')?.classList.contains('active')) loadAllCombinedUsers();
             } else {
                 const err = await res.json();
                 Swal.fire('Erro', err.detail || 'Não foi possível atualizar o telefone.', 'error');

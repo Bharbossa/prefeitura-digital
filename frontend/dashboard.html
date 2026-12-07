@@ -15,10 +15,10 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Leopoldina Digital">
     <link rel="apple-touch-icon" href="images/logo.png">
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css?v=1.0.5">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <link rel="stylesheet" href="css/style.css?v=1.0.4">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <!-- SweetAlert2 -->
     <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.32/dist/sweetalert2.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.32/dist/sweetalert2.all.min.js"></script>
@@ -884,59 +884,8 @@
                 );
             } else { alert("Seu navegador não suporta geolocalização."); }
         }
-
-        function selecionarAba(aba) {
-            abaAtiva = aba;
-            
-            // Atualizar visual dos botões de aba
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.style.background = 'var(--bg-card)';
-                btn.style.color = 'var(--text-primary)';
-            });
-            event.currentTarget.style.background = 'var(--primary-color)';
-            event.currentTarget.style.color = 'white';
-
-            // Atualizar botões de ação
-            document.querySelectorAll('.action-btn').forEach(btn => btn.style.display = 'none');
-            if (aba === 'todas') document.querySelectorAll('.action-btn').forEach(btn => btn.style.display = '');
-            else if (aba === 'ocorrencias') {
-                document.getElementById('btn-nova-ocorrencia').style.display = '';
-                const btnCT = document.getElementById('btn-conselho-tutelar');
-                if (btnCT) btnCT.style.display = '';
-            }
-            else if (aba === 'consultas') { const b = document.getElementById('btn-nova-consulta'); if (b) b.style.display = ''; }
-            else if (aba === 'atendimentos') document.getElementById('btn-novo-atendimento').style.display = '';
-            else if (aba === 'viagens') document.getElementById('btn-nova-viagem').style.display = '';
-            else if (aba === 'bolsafamilia') document.getElementById('btn-novo-bolsafamilia').style.display = '';
-            else if (aba === 'maquinas') { const b = document.getElementById('btn-nova-maquina'); if (b) b.style.display = ''; }
-            else if (aba === 'concursos') { const b = document.getElementById('btn-novo-concurso'); if (b) b.style.display = ''; }
-
-            renderizarLista();
-        }
-
-        function obterCategoriaAgendamento(a) {
-            const tipo = (a.tipo || '').toLowerCase();
-            const assunto = (a.assunto || '').toLowerCase();
-            
-            if (tipo.includes('maquina') || tipo.includes('máquina') || assunto.includes('maquina') || assunto.includes('máquina') || assunto.includes('trator') || assunto.includes('arado') || assunto.includes('açude') || assunto.includes('barreiro')) {
-                return 'maquinas';
-            }
-            if (tipo.includes('concurso') || assunto.includes('concurso')) {
-                return 'concursos';
-            }
-            if (tipo.includes('bolsa') || assunto.includes('bolsa') || tipo.includes('família') || tipo.includes('familia')) {
-                return 'bolsafamilia';
-            }
-            if (tipo.includes('viagem') || tipo.includes('garagem') || assunto.includes('viagem') || assunto.includes('garagem') || tipo.includes('viagens') || tipo.includes('viagen')) {
-                return 'viagens';
-            }
-            if (tipo.includes('consulta') || assunto.includes('consulta') || assunto.includes('médica') || assunto.includes('medica') || assunto.includes('posto de saúde') || assunto.includes('posto de saude')) {
-                return 'consultas';
-            }
-            return 'atendimentos';
-        }
     </script>
-    <script src="js/main.js?v=1.0.7"></script>
+    <script src="js/main.js?v=1.0.9"></script>
     <script>
         if (!checkAuth()) {
             window.location.href = 'register.html';
@@ -1543,16 +1492,20 @@
         let todosAgendamentos = [];
         let abaAtiva = 'todas';
 
-        function selecionarAba(aba) {
+        function selecionarAba(aba, clickedBtn) {
             abaAtiva = aba;
             
             // Atualizar visual dos botões de aba
             document.querySelectorAll('.tab-btn').forEach(btn => {
+                if (btn.getAttribute('onclick') && btn.getAttribute('onclick').includes('redirecionarColoniaPrev')) return;
                 btn.style.background = 'var(--bg-card)';
                 btn.style.color = 'var(--text-primary)';
             });
-            event.currentTarget.style.background = 'var(--primary-color)';
-            event.currentTarget.style.color = 'white';
+            const targetBtn = clickedBtn || (typeof event !== 'undefined' && event && event.currentTarget) || document.querySelector(`.tab-btn[onclick*="selecionarAba('${aba}')"]`);
+            if (targetBtn && targetBtn.style) {
+                targetBtn.style.background = 'var(--primary-color)';
+                targetBtn.style.color = 'white';
+            }
 
             // Atualizar botões de ação
             document.querySelectorAll('.action-btn').forEach(btn => btn.style.display = 'none');
@@ -2838,21 +2791,6 @@
             }, 350);
         }
 
-        function fecharModalAvaliacao() {
-            document.getElementById('modalAvaliacao').style.display = 'none';
-        }
-        
-        function abrirModalAvaliacao(id, type) {
-            document.getElementById('aval_id').value = id;
-            document.getElementById('aval_type').value = type;
-            document.getElementById('modalAvaliacao').style.display = 'block';
-            
-            // Reset stars
-            const radios = document.querySelectorAll('input[name="nota"]');
-            radios.forEach(r => r.checked = false);
-            document.getElementById('aval_comentario').value = '';
-        }
-
         function initMap() {
             const mapElement = document.getElementById('map');
             if (!mapElement || typeof L === 'undefined') return;
@@ -2930,7 +2868,6 @@
         }
         // --- End Map Integration ---
 
-        loadSecretarias();
         async function init() {
             await loadSecretarias();
             await loadOcorrencias();
@@ -2970,14 +2907,26 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             const params = new URLSearchParams(window.location.search);
-            if (params.get('action') === 'bolsafamilia') {
+            const action = params.get('action');
+            if (action === 'bolsafamilia') {
                 setTimeout(() => {
+                    selecionarAba('bolsafamilia');
                     abrirModalBolsaFamilia();
                 }, 500);
-            } else if (params.get('action') === 'maquinas') {
+            } else if (action === 'maquinas') {
                 setTimeout(() => {
                     selecionarAba('maquinas');
                     abrirModalMaquinas();
+                }, 500);
+            } else if (action === 'viagem') {
+                setTimeout(() => {
+                    selecionarAba('viagens');
+                    abrirModalViagem();
+                }, 500);
+            } else if (action === 'atendimento') {
+                setTimeout(() => {
+                    selecionarAba('atendimentos');
+                    abrirModalAtendimento();
                 }, 500);
             }
         });
@@ -3223,15 +3172,6 @@
         </div>
     </footer>
 
-    <!-- Leaflet (Free Map Alternative to Google Maps) -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="js/main.js?v=1.0.9"></script>
-    <script>
-        if (!checkAuth()) {
-            window.location.href = 'register.html';
-        }
-    </script>
     <!-- VLibras Widget -->
     <div vw class="enabled">
         <div vw-access-button class="active"></div>
