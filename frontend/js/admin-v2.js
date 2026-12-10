@@ -84,7 +84,7 @@ async function initAdmin() {
     const quickActions = document.getElementById('adminQuickActions');
     if (quickActions) {
         if (currentRole === 'admin') {
-            quickActions.innerHTML = `<button class="btn btn-primary" onclick="showSection('admins', document.querySelectorAll('.nav-item')[4])"><i class="fa-solid fa-plus"></i> Novo Sub-Admin</button>`;
+            quickActions.innerHTML = `<button class="btn btn-primary" onclick="showSection('admins', document.querySelector(&quot;.nav-item[onclick*='admins']&quot;))"><i class="fa-solid fa-plus"></i> Novo Sub-Admin</button>`;
         } else {
             quickActions.innerHTML = '';
         }
@@ -98,6 +98,14 @@ async function initAdmin() {
 
 function setupSidebar() {
     const nav = document.getElementById('sideNav');
+    const userSide = getUserInfo();
+    const userSideEmail = (userSide && userSide.email) ? userSide.email.toLowerCase().trim() : '';
+    const isGaragemSubadmin = (currentRole === 'subadmin') && (
+        userSideEmail === 'sbarros.joaolucas@gmail.com' ||
+        currentSecId == 24 ||
+        (userSide && userSide.secretaria_nome && userSide.secretaria_nome.toLowerCase().includes('garagem'))
+    );
+
     let html = `
         <div class="nav-item active" onclick="showSection('dashboard', this)">
             <i class="fa-solid fa-chart-line"></i><span>Dashboard</span>
@@ -105,10 +113,30 @@ function setupSidebar() {
         <div class="nav-item" onclick="showSection('ocorrencias', this)">
             <i class="fa-solid fa-clipboard-list"></i><span>Ocorrências</span>
         </div>
-        <div class="nav-item" onclick="showSection('agendamentos', this)">
-            <i class="fa-solid fa-calendar-check"></i><span>Agendamentos</span>
-        </div>
     `;
+
+    if (currentRole === 'admin') {
+        html += `
+            <div class="nav-item" onclick="showSection('agendamentos', this)">
+                <i class="fa-solid fa-calendar-check"></i><span>Agendamentos</span>
+            </div>
+            <div class="nav-item" onclick="showSection('viagens', this)">
+                <i class="fa-solid fa-bus"></i><span>Viagens</span>
+            </div>
+        `;
+    } else if (isGaragemSubadmin) {
+        html += `
+            <div class="nav-item" onclick="showSection('viagens', this)">
+                <i class="fa-solid fa-bus"></i><span>Viagens</span>
+            </div>
+        `;
+    } else {
+        html += `
+            <div class="nav-item" onclick="showSection('agendamentos', this)">
+                <i class="fa-solid fa-calendar-check"></i><span>Agendamentos</span>
+            </div>
+        `;
+    }
 
     if (currentRole === 'admin') {
         html += `
@@ -229,7 +257,8 @@ function showSection(sectionId, element) {
     const titles = {
         'dashboard': 'Dashboard Geral',
         'ocorrencias': 'Todas Ocorrências (Global)',
-        'agendamentos': 'Todos Agendamentos (Global)',
+        'agendamentos': 'Agendamentos',
+        'viagens': 'Marcações de Viagem',
         'concursos': 'Inscrições em Concursos',
         'usuarios': 'Gestão de Cidadãos',
         'admins': 'Sub-Administradores',
@@ -252,6 +281,7 @@ function showSection(sectionId, element) {
     if (sectionId === 'dashboard') loadDashboard();
     if (sectionId === 'ocorrencias') loadOcorrencias();
     if (sectionId === 'agendamentos') loadAgendamentos();
+    if (sectionId === 'viagens') loadViagens();
     if (sectionId === 'concursos') loadConcursos();
     if (sectionId === 'usuarios') loadUsers();
     if (sectionId === 'admins') loadAdmins();
@@ -266,14 +296,14 @@ function showSection(sectionId, element) {
         }, 150);
     }
     if (sectionId === 'mapas') {
-        loadHeatmap();
         loadBairrosChart();
-        loadUserHeatmap();
-        // Give time for DOM to render the block to invalidate Leaflet size
-        setTimeout(() => {
-            if (adminHeatmap) adminHeatmap.invalidateSize();
-            if (userHeatmap) userHeatmap.invalidateSize();
-        }, 100);
+        // Aguarda o layout da seção ficar visível antes de inicializar/desenhar os mapas Leaflet
+        requestAnimationFrame(() => {
+            setTimeout(() => {
+                loadHeatmap();
+                loadUserHeatmap();
+            }, 80);
+        });
     }
     if (sectionId === 'avisos') loadAvisosAdmin();
     if (sectionId === 'password-resets') loadPasswordResets();
@@ -313,11 +343,6 @@ async function loadDashboard() {
         
         // Recent Activity (just reuse occurrences for now)
         loadRecentActivity();
-
-        // Load Maps and Bairros metrics on main dashboard
-        loadHeatmap();
-        loadBairrosChart();
-        loadUserHeatmap();
     } catch(e) { console.error(e); }
 }
 
@@ -360,13 +385,19 @@ async function renderSecretariaChart() {
 }
 
 let adminHeatmap = null;
+let adminHeatLayer = null;
 async function loadHeatmap() {
+    const mapDiv = document.getElementById('heatmapAdminDiv');
+    if (!mapDiv || mapDiv.offsetWidth === 0 || mapDiv.offsetHeight === 0) return;
+
     if (!adminHeatmap) {
-        adminHeatmap = L.map('heatmapAdminDiv').setView([-8.9048, -35.7297], 13);
+        adminHeatmap = L.map('heatmapAdminDiv').setView([-8.9113702, -35.7208226], 13);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '© OpenStreetMap'
         }).addTo(adminHeatmap);
     }
+
+    adminHeatmap.invalidateSize(true);
 
     try {
         const res = await fetch(`${ADMIN_API}/metrics/heatmap`, {
@@ -374,29 +405,85 @@ async function loadHeatmap() {
         });
         if (!res.ok) return;
         const data = await res.json();
-        
-        // Remove camadas antigas de calor
+
+        // Remove camadas antigas
+        if (adminHeatLayer) {
+            try { adminHeatmap.removeLayer(adminHeatLayer); } catch (_) {}
+            adminHeatLayer = null;
+        }
         adminHeatmap.eachLayer((layer) => {
-            if (layer._heat || layer instanceof L.Marker) adminHeatmap.removeLayer(layer);
+            if (layer._heat || layer instanceof L.Marker || layer instanceof L.CircleMarker) {
+                adminHeatmap.removeLayer(layer);
+            }
         });
 
-        // Adiciona dados
-        const heatData = data.map(p => [p.lat, p.lng, p.weight * 2]);
-        L.heatLayer(heatData, {radius: 25, blur: 15, maxZoom: 17}).addTo(adminHeatmap);
-        
-        if (data.length > 0) {
-            const group = new L.featureGroup(data.map(p => L.marker([p.lat, p.lng])));
-            adminHeatmap.fitBounds(group.getBounds(), {padding: [30, 30]});
+        adminHeatmap.invalidateSize(true);
+
+        const validPoints = (data || []).filter(p => p && p.lat != null && p.lng != null && !isNaN(p.lat) && !isNaN(p.lng));
+        const markerList = [];
+
+        // Desenha os pontos individuais de ocorrência primeiro (com popup)
+        validPoints.forEach(p => {
+            const cm = L.circleMarker([p.lat, p.lng], {
+                radius: 8,
+                fillColor: '#ef4444',
+                color: '#ffffff',
+                weight: 2,
+                opacity: 1,
+                fillOpacity: 0.9
+            }).addTo(adminHeatmap);
+            if (p.titulo || p.rua || p.status) {
+                cm.bindPopup(`
+                    <div style="font-family: 'Inter', sans-serif; color: #1e293b; min-width: 180px;">
+                        <div style="font-weight: 700; color: #dc2626; margin-bottom: 4px;"><i class="fa-solid fa-fire"></i> ${p.titulo || 'Ocorrência'}</div>
+                        ${p.rua ? `<div style="font-size: 0.8rem;"><b>📍 Local:</b> ${p.rua}</div>` : ''}
+                        ${p.status ? `<div style="font-size: 0.8rem;"><b>📌 Status:</b> ${p.status}</div>` : ''}
+                    </div>
+                `);
+                cm.on('mouseover', function() { this.openPopup(); });
+            }
+            markerList.push(cm);
+        });
+
+        if (markerList.length > 0) {
+            const group = new L.featureGroup(markerList);
+            adminHeatmap.fitBounds(group.getBounds(), { padding: [40, 40], maxZoom: 15 });
         }
-        
-        setTimeout(() => adminHeatmap.invalidateSize(), 200);
+
+        // Desenha a mancha de calor com segurança após o canvas ter dimensões válidas
+        const heatData = validPoints.map(p => [p.lat, p.lng, Math.max(1, (p.weight || 1)) * 2.5]);
+        if (heatData.length > 0 && typeof L.heatLayer === 'function') {
+            const drawHeat = () => {
+                if (!adminHeatmap) return;
+                adminHeatmap.invalidateSize(true);
+                const size = adminHeatmap.getSize();
+                if (!size || size.x <= 0 || size.y <= 0) return;
+                if (adminHeatLayer) {
+                    try { adminHeatmap.removeLayer(adminHeatLayer); } catch (_) {}
+                }
+                try {
+                    adminHeatLayer = L.heatLayer(heatData, {
+                        radius: 36,
+                        blur: 22,
+                        minOpacity: 0.5,
+                        maxZoom: 17,
+                        gradient: { 0.2: '#3b82f6', 0.45: '#22c55e', 0.7: '#f59e0b', 1.0: '#ef4444' }
+                    }).addTo(adminHeatmap);
+                } catch (heatErr) {
+                    console.warn("Aviso ao desenhar mancha de calor (ocorrências):", heatErr);
+                }
+            };
+            drawHeat();
+            setTimeout(drawHeat, 250);
+        }
     } catch (e) { console.error("Erro heatmap:", e); }
 }
 
 let userHeatmap = null;
+let userHeatLayer = null;
 async function loadUserHeatmap() {
     const mapDiv = document.getElementById('userHeatmapAdminDiv');
-    if (!mapDiv) return;
+    if (!mapDiv || mapDiv.offsetWidth === 0 || mapDiv.offsetHeight === 0) return;
 
     if (!userHeatmap) {
         userHeatmap = L.map('userHeatmapAdminDiv').setView([-8.9113702, -35.7208226], 16);
@@ -404,6 +491,8 @@ async function loadUserHeatmap() {
             attribution: '© OpenStreetMap'
         }).addTo(userHeatmap);
     }
+
+    userHeatmap.invalidateSize(true);
 
     try {
         let res = await fetch(`${ADMIN_API}/metrics/users-heatmap`, {
@@ -567,21 +656,17 @@ async function loadUserHeatmap() {
             totalSpan.innerText = `${data.total_cadastrados || 0} Cidadãos`;
         }
 
+        if (userHeatLayer) {
+            try { userHeatmap.removeLayer(userHeatLayer); } catch (_) {}
+            userHeatLayer = null;
+        }
         userHeatmap.eachLayer((layer) => {
             if (layer._heat || layer instanceof L.Marker || layer instanceof L.CircleMarker || (layer.options && layer.options.gradient)) {
                 userHeatmap.removeLayer(layer);
             }
         });
 
-        if (data.heat_points && data.heat_points.length > 0) {
-            const heatData = data.heat_points.map(p => [p.lat, p.lng, (p.weight || 1) * 3.5]);
-            L.heatLayer(heatData, { 
-                radius: 32, 
-                blur: 16, 
-                maxZoom: 17,
-                gradient: { 0.2: '#00ff88', 0.5: '#ffff00', 0.8: '#ff5500', 1.0: '#ff0000' }
-            }).addTo(userHeatmap);
-        }
+        userHeatmap.invalidateSize(true);
 
         const mapPoints = [];
         if (data.cidadaos && data.cidadaos.length > 0) {
@@ -620,13 +705,35 @@ async function loadUserHeatmap() {
             
             if (mapPoints.length > 0) {
                 const group = new L.featureGroup(mapPoints);
-                userHeatmap.fitBounds(group.getBounds(), { padding: [40, 40] });
+                userHeatmap.fitBounds(group.getBounds(), { padding: [40, 40], maxZoom: 16 });
             }
         }
 
-        setTimeout(() => {
-            if (userHeatmap) userHeatmap.invalidateSize();
-        }, 200);
+        if (data.heat_points && data.heat_points.length > 0 && typeof L.heatLayer === 'function') {
+            const heatData = data.heat_points.map(p => [p.lat, p.lng, (p.weight || 1) * 3.5]);
+            const drawUserHeat = () => {
+                if (!userHeatmap) return;
+                userHeatmap.invalidateSize(true);
+                const size = userHeatmap.getSize();
+                if (!size || size.x <= 0 || size.y <= 0) return;
+                if (userHeatLayer) {
+                    try { userHeatmap.removeLayer(userHeatLayer); } catch (_) {}
+                }
+                try {
+                    userHeatLayer = L.heatLayer(heatData, {
+                        radius: 34,
+                        blur: 18,
+                        minOpacity: 0.45,
+                        maxZoom: 17,
+                        gradient: { 0.2: '#00ff88', 0.5: '#ffff00', 0.8: '#ff5500', 1.0: '#ff0000' }
+                    }).addTo(userHeatmap);
+                } catch (heatErr) {
+                    console.warn("Aviso ao desenhar mancha de calor (cidadãos):", heatErr);
+                }
+            };
+            drawUserHeat();
+            setTimeout(drawUserHeat, 250);
+        }
     } catch (e) { console.error("Erro mapa de usuarios:", e); }
 }
 
@@ -1316,6 +1423,12 @@ function openModal(id) { document.getElementById(id).style.display = 'flex'; }
 function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 function logout() { localStorage.clear(); window.location.href = '/admin/index.html'; }
 
+function isAgendamentoViagem(a) {
+    const t = (a.tipo || '').toLowerCase();
+    const s = (a.assunto || '').toLowerCase();
+    return parseInt(a.secretaria_id) === 24 || t.includes('viagem') || s.includes('viagem');
+}
+
 async function loadAgendamentos() {
     try {
         const res = await fetch(`${API_URL}/agendamentos`, { headers: { 'Authorization': `Bearer ${getToken()}` } });
@@ -1340,12 +1453,6 @@ async function loadAgendamentos() {
                 list = list.filter(a => (a.assunto && a.assunto.toUpperCase().includes('ACIOLY')) || (a.posto && a.posto.toUpperCase().includes('ACIOLY')));
             } else if (userInfo && userInfo.email === 'vanuzasoares667@gmail.com') {
                 list = list.filter(a => (a.assunto && (a.assunto.toUpperCase().includes('POSTO CENTRO') || a.assunto.toUpperCase().includes('PSF 02'))) || (a.posto && (a.posto.toUpperCase().includes('CENTRO') || a.posto.toUpperCase().includes('PSF 02'))));
-            } else if (userInfo && (userInfo.email === 'sbarros.joaolucas@gmail.com' || currentSecId == 24 || (userInfo.secretaria_nome && userInfo.secretaria_nome.toLowerCase().includes('garagem')))) {
-                list = list.filter(a => {
-                    const t = (a.tipo || '').toLowerCase();
-                    const s = (a.assunto || '').toLowerCase();
-                    return parseInt(a.secretaria_id) === 24 || parseInt(a.secretaria_id) === parseInt(currentSecId) || t.includes('viagem') || s.includes('viagem');
-                });
             } else if (userInfo && (['eduardofandrade97@gmail.com', 'davylavianaa@gmail.com'].includes((userInfo.email || '').toLowerCase().trim()) || currentSecId == 22 || (userInfo.secretaria_nome && userInfo.secretaria_nome.toLowerCase().includes('assist')))) {
                 list = list.filter(a => {
                     const t = (a.tipo || '').toLowerCase();
@@ -1355,25 +1462,25 @@ async function loadAgendamentos() {
             } else if (currentSecId) {
                 list = list.filter(a => parseInt(a.secretaria_id) === parseInt(currentSecId));
             }
-            list = list.filter(a => a.tipo !== 'Concurso');
+            list = list.filter(a => a.tipo !== 'Concurso' && !isAgendamentoViagem(a));
             
             const container = document.getElementById('agendamentosTableContainer');
+            if (!container) return;
             if (list.length === 0) {
                 container.innerHTML = '<p style="padding: 2rem; text-align: center;">Nenhum agendamento encontrado.</p>';
                 return;
             }
 
-            let html = `<table class="data-table"><thead><tr><th>Protocolo</th><th>Senha</th><th>Assunto / Destino</th><th>Cidadão</th><th>Data/Hora</th><th>Status</th><th>Ações</th></tr></thead><tbody>`;
+            let html = `<table class="data-table"><thead><tr><th>Protocolo</th><th>Senha</th><th>Assunto</th><th>Cidadão</th><th>Data/Hora</th><th>Status</th><th>Ações</th></tr></thead><tbody>`;
             list.forEach(a => {
                 const s = a.status.toLowerCase();
                 const isEmergencia = a.assunto && a.assunto.includes('EMERGÊNCIA');
-                const isViagem = (a.tipo && a.tipo.toLowerCase().includes('viagem')) || (a.assunto && a.assunto.toLowerCase().includes('viagem'));
                 const isBolsaFamilia = (a.tipo && a.tipo.toLowerCase().includes('bolsa')) || (a.assunto && a.assunto.toLowerCase().includes('bolsa')) || parseInt(a.secretaria_id) === 22;
                 
                 let anexosButtons = '';
                 if (a.anexo) {
                     const files = a.anexo.split(',');
-                    files.forEach((file, index) => {
+                    files.forEach((file) => {
                         const trimFile = file.trim();
                         if (!trimFile) return;
                         const isImg = trimFile.match(/\.(jpeg|jpg|gif|png|webp)/i);
@@ -1385,9 +1492,7 @@ async function loadAgendamentos() {
                 }
 
                 let assuntoLabel = isEmergencia ? `<span style="background-color: #ef4444; color: white; padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 0.75rem; display: inline-block; animation: pulse 2s infinite; margin-right: 5px;"><i class="fa-solid fa-truck-medical"></i> EMERGÊNCIA</span> ${a.assunto}` : a.assunto;
-                if (isViagem) {
-                    assuntoLabel = `<span style="background: rgba(37, 99, 235, 0.12); color: #2563eb; border: 1px solid rgba(37, 99, 235, 0.3); padding: 2px 6px; border-radius: 4px; font-weight: 700; font-size: 0.75rem; display: inline-flex; align-items: center; gap: 4px; margin-right: 5px;"><i class="fa-solid fa-bus"></i> VIAGEM</span> <strong>${a.assunto}</strong>`;
-                } else if (isBolsaFamilia) {
+                if (isBolsaFamilia) {
                     assuntoLabel = `<span style="background: rgba(245, 158, 11, 0.15); color: #d97706; border: 1px solid rgba(245, 158, 11, 0.35); padding: 2px 6px; border-radius: 4px; font-weight: 700; font-size: 0.75rem; display: inline-flex; align-items: center; gap: 4px; margin-right: 5px;"><i class="fa-solid fa-hands-holding-child"></i> BOLSA FAMÍLIA</span> <strong>${a.assunto}</strong>`;
                 }
 
@@ -1399,8 +1504,7 @@ async function loadAgendamentos() {
                         <td><span style="font-weight: bold; color: var(--primary);">${a.senha || '---'}</span></td>
                         <td>
                             ${assuntoLabel}
-                            ${a.motivo ? `<div style="font-size: 0.8rem; color: #ef4444; margin-top: 4px; font-weight: 500; white-space: pre-line;"><i class="fa-solid ${isViagem ? 'fa-clipboard-question' : 'fa-notes-medical'}"></i> <strong>${isViagem ? 'Motivo da Viagem:' : 'Sintomas/Observações:'}</strong> ${a.motivo}</div>` : ''}
-                            ${a.acompanhante ? `<div style="font-size: 0.8rem; color: #0284c7; margin-top: 3px; font-weight: 600;"><i class="fa-solid fa-user-group"></i> <strong>Acompanhante:</strong> ${a.acompanhante}</div>` : ''}
+                            ${a.motivo ? `<div style="font-size: 0.8rem; color: #ef4444; margin-top: 4px; font-weight: 500; white-space: pre-line;"><i class="fa-solid fa-notes-medical"></i> <strong>Sintomas/Observações:</strong> ${a.motivo}</div>` : ''}
                             ${a.motivo_recusa ? `<div style="font-size: 0.8rem; color: #dc2626; background: #fef2f2; border: 1px solid #fecaca; padding: 6px 10px; border-radius: 6px; margin-top: 6px; font-weight: 600; white-space: pre-line;"><i class="fa-solid fa-circle-xmark"></i> <strong>Motivo da Recusa:</strong> ${a.motivo_recusa}</div>` : ''}
                         </td>
                         <td>${a.usuario_nome || 'N/A'}</td>
@@ -1410,7 +1514,7 @@ async function loadAgendamentos() {
                             <div style="display: flex; flex-direction: column; gap: 0.2rem;">
                                 ${a.cartao_sus ? `<div style="font-size: 0.75rem; color: var(--primary); font-weight: 600;"><i class="fa-solid fa-address-card"></i> SUS: ${a.cartao_sus}</div>` : ''}
                                 <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                                    ${s === 'pendente' ? `<button class="btn btn-primary" title="Confirmar Viagem / Agendamento" onclick="updateAgendamento('${a.id}', 'Confirmado')"><i class="fa-solid fa-check"></i> Confirmar</button>` : ''}
+                                    ${s === 'pendente' ? `<button class="btn btn-primary" title="Confirmar Agendamento" onclick="updateAgendamento('${a.id}', 'Confirmado')"><i class="fa-solid fa-check"></i> Confirmar</button>` : ''}
                                     ${s === 'pendente' && isBolsaFamilia ? `<button class="btn btn-outline" style="border-color: #dc2626; color: #dc2626; font-weight: 600;" title="Recusar Agendamento do Bolsa Família e Informar Motivo" onclick="recusarAgendamentoBolsaFamilia('${a.id}')"><i class="fa-solid fa-xmark"></i> Recusar</button>` : ''}
                                     ${s === 'pendente' && !isBolsaFamilia ? `<button class="btn btn-outline" style="border-color: #ef4444; color: #ef4444;" title="Cancelar Agendamento" onclick="updateAgendamento('${a.id}', 'Cancelado')"><i class="fa-solid fa-ban"></i> Cancelar</button>` : ''}
                                     <button class="btn btn-outline" title="Imprimir Recibo" onclick="imprimirAgendamento('${a.id}')"><i class="fa-solid fa-print"></i></button>
@@ -1427,6 +1531,72 @@ async function loadAgendamentos() {
         }
     } catch(e) {
         console.error("Error loading agendamentos:", e);
+    }
+}
+
+async function loadViagens() {
+    try {
+        const res = await fetch(`${API_URL}/agendamentos`, { headers: { 'Authorization': `Bearer ${getToken()}` } });
+        if (res.ok) {
+            let list = await res.json();
+            list = list.filter(a => a.tipo !== 'Concurso' && isAgendamentoViagem(a));
+
+            const container = document.getElementById('viagensTableContainer');
+            if (!container) return;
+            if (list.length === 0) {
+                container.innerHTML = '<p style="padding: 2rem; text-align: center;">Nenhuma marcação de viagem encontrada.</p>';
+                return;
+            }
+
+            let html = `<table class="data-table"><thead><tr><th>Protocolo</th><th>Senha</th><th>Destino / Detalhes</th><th>Cidadão</th><th>Data/Hora</th><th>Status</th><th>Ações</th></tr></thead><tbody>`;
+            list.forEach(a => {
+                const s = a.status.toLowerCase();
+
+                let anexosButtons = '';
+                if (a.anexo) {
+                    const files = a.anexo.split(',');
+                    files.forEach((file) => {
+                        const trimFile = file.trim();
+                        if (!trimFile) return;
+                        const isImg = trimFile.match(/\.(jpeg|jpg|gif|png|webp)/i);
+                        const icon = isImg ? 'fa-image' : 'fa-file-pdf';
+                        const title = isImg ? 'Ver Foto' : 'Ver PDF';
+                        const colorStyle = isImg ? 'border-color: #a855f7; color: #a855f7;' : 'border-color: #8b5cf6; color: #8b5cf6;';
+                        anexosButtons += `<button class="btn btn-outline" title="${title}" style="${colorStyle}" onclick="window.open('${MEDIA_URL}/${trimFile.replace(/\\/g, '/')}', '_blank')"><i class="fa-solid ${icon}"></i></button>`;
+                    });
+                }
+
+                const destinoLabel = `<span style="background: rgba(37, 99, 235, 0.12); color: #2563eb; border: 1px solid rgba(37, 99, 235, 0.3); padding: 2px 6px; border-radius: 4px; font-weight: 700; font-size: 0.75rem; display: inline-flex; align-items: center; gap: 4px; margin-right: 5px;"><i class="fa-solid fa-bus"></i> VIAGEM</span> <strong>${a.assunto}</strong>`;
+
+                html += `
+                    <tr>
+                        <td><strong>${a.protocolo || a.id}</strong></td>
+                        <td><span style="font-weight: bold; color: var(--primary);">${a.senha || '---'}</span></td>
+                        <td>
+                            ${destinoLabel}
+                            ${a.motivo ? `<div style="font-size: 0.8rem; color: #ef4444; margin-top: 4px; font-weight: 500; white-space: pre-line;"><i class="fa-solid fa-clipboard-question"></i> <strong>Motivo da Viagem:</strong> ${a.motivo}</div>` : ''}
+                            ${a.acompanhante ? `<div style="font-size: 0.8rem; color: #0284c7; margin-top: 3px; font-weight: 600;"><i class="fa-solid fa-user-group"></i> <strong>Acompanhante:</strong> ${a.acompanhante}</div>` : ''}
+                        </td>
+                        <td>${a.usuario_nome || 'N/A'}</td>
+                        <td>${new Date(a.data_hora).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric' })} ${new Date(a.data_hora).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', hour12: false })}</td>
+                        <td><span class="badge badge-${s === 'confirmado' ? 'done' : ((s === 'cancelado' || s === 'recusado') ? 'danger' : 'pending')}">${a.status}</span></td>
+                        <td>
+                            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                                ${s === 'pendente' ? `<button class="btn btn-primary" title="Confirmar Viagem" onclick="updateAgendamento('${a.id}', 'Confirmado')"><i class="fa-solid fa-check"></i> Confirmar</button>` : ''}
+                                ${s === 'pendente' ? `<button class="btn btn-outline" style="border-color: #ef4444; color: #ef4444;" title="Cancelar Viagem" onclick="updateAgendamento('${a.id}', 'Cancelado')"><i class="fa-solid fa-ban"></i> Cancelar</button>` : ''}
+                                <button class="btn btn-outline" title="Imprimir Comprovante" onclick="imprimirAgendamento('${a.id}')"><i class="fa-solid fa-print"></i></button>
+                                ${anexosButtons}
+                                ${!currentSecId ? `<button class="btn btn-outline" title="Excluir Viagem" style="border-color: #ef4444; color: #ef4444;" onclick="deletarAgendamento('${a.id}')"><i class="fa-solid fa-trash"></i></button>` : ''}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+    } catch(e) {
+        console.error("Error loading viagens:", e);
     }
 }
 
@@ -1517,6 +1687,7 @@ async function deletarAgendamento(id) {
         if (res.ok || res.status === 204) {
             Swal.fire({icon: 'success', title: 'Sucesso', text: 'Inscrição/Agendamento excluído com sucesso!'});
             loadAgendamentos();
+            loadViagens();
             loadConcursos();
             loadDashboard();
         } else {
@@ -1671,6 +1842,7 @@ async function updateAgendamento(id, status) {
                 });
             }
             loadAgendamentos();
+            loadViagens();
             loadConcursos();
             loadDashboard(); // Update metrics too
         } else {

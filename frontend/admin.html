@@ -237,8 +237,8 @@
 
         <!-- AGENDAMENTOS SECTION -->
         <section id="agendamentos" class="section">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-                <h3>Agendamentos e Viagens</h3>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+                <h3><i class="fa-solid fa-calendar-check" style="color: var(--primary);"></i> Agendamentos</h3>
                 <div style="display: flex; gap: 0.5rem;">
                     <input type="text" id="searchAgendamentos" class="btn btn-outline"
                         placeholder="Buscar agendamento..."
@@ -246,6 +246,22 @@
                 </div>
             </div>
             <div id="agendamentosTableContainer"></div>
+        </section>
+
+        <!-- VIAGENS SECTION -->
+        <section id="viagens" class="section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <h3><i class="fa-solid fa-bus" style="color: #2563eb;"></i> Marcações de Viagem</h3>
+                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.25rem;">Gerencie e confirme as solicitações de viagens da Garagem Municipal.</p>
+                </div>
+                <div style="display: flex; gap: 0.5rem;">
+                    <input type="text" id="searchViagens" class="btn btn-outline"
+                        placeholder="Buscar viagem..."
+                        onkeyup="filterTable('viagensTableContainer', this.value)" style="min-width: 200px;">
+                </div>
+            </div>
+            <div id="viagensTableContainer"></div>
         </section>
 
         <!-- CONCURSOS / INSCRIÇÕES SECTION -->
@@ -1223,7 +1239,7 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
     <script src="js/main.js?v=1.0.10"></script>
-    <script src="js/admin-v2.js?v=2.2.2"></script>
+    <script src="js/admin-v2.js?v=2.2.3"></script>
     <!-- VLibras Widget -->
     <div vw class="enabled">
         <div vw-access-button class="active"></div>

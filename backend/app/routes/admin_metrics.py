@@ -557,12 +557,28 @@ def get_heatmap_data(current_admin = Depends(get_general_admin), db_sql: Session
     from ..models.schema import Ocorrencia
     
     # Busca apenas ocorrências que tenham latitude e longitude
-    ocorrencias = db_sql.query(Ocorrencia.latitude, Ocorrencia.longitude).filter(
+    ocorrencias = db_sql.query(
+        Ocorrencia.latitude,
+        Ocorrencia.longitude,
+        Ocorrencia.titulo,
+        Ocorrencia.rua,
+        Ocorrencia.status
+    ).filter(
         Ocorrencia.latitude.isnot(None), 
         Ocorrencia.longitude.isnot(None)
     ).all()
     
-    return [{"lat": o.latitude, "lng": o.longitude, "weight": 1} for o in ocorrencias]
+    return [
+        {
+            "lat": o.latitude,
+            "lng": o.longitude,
+            "weight": 1,
+            "titulo": o.titulo or "Ocorrência",
+            "rua": o.rua or "",
+            "status": str(o.status).split(".")[-1] if o.status else ""
+        }
+        for o in ocorrencias
+    ]
 
 import re
 
