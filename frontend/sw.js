@@ -1,4 +1,4 @@
-const CACHE_NAME = 'colonia-digital-v5';
+const CACHE_NAME = 'colonia-digital-v6';
 const ASSETS_TO_CACHE = [
   './index.html',
   './css/style.css',
