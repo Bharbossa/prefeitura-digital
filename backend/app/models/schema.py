@@ -101,6 +101,7 @@ class Ocorrencia(Base):
     secretaria = relationship("Secretaria", back_populates="ocorrencias")
     respostas = relationship("Resposta", back_populates="ocorrencia")
     ficha_policial = relationship("FichaPolicial", back_populates="ocorrencia", uselist=False)
+    ficha_conselho_tutelar = relationship("FichaConselhoTutelar", back_populates="ocorrencia", uselist=False)
 
 class FichaPolicial(Base):
     __tablename__ = "fichas_policiais"
@@ -144,6 +145,45 @@ class FichaPolicial(Base):
     comandante_geral = Column(String(150), nullable=True)
 
     ocorrencia = relationship("Ocorrencia", back_populates="ficha_policial")
+
+class FichaConselhoTutelar(Base):
+    __tablename__ = "fichas_conselho_tutelar"
+
+    id = Column(Integer, primary_key=True, index=True)
+    ocorrencia_id = Column(Integer, ForeignKey("ocorrencias.id"), unique=True)
+    data_atendimento = Column(String(20), nullable=True)
+    hora_atendimento = Column(String(10), nullable=True)
+    origem_denuncia = Column(String(100), nullable=True)
+    tipo_violacao = Column(String(150), nullable=True)
+    tipo_violacao_outro = Column(String(150), nullable=True)
+
+    crianca_nome = Column(String(150), nullable=True)
+    crianca_data_nascimento = Column(String(20), nullable=True)
+    crianca_idade = Column(String(20), nullable=True)
+    crianca_sexo = Column(String(30), nullable=True)
+    crianca_escola = Column(String(150), nullable=True)
+    crianca_endereco = Column(String(255), nullable=True)
+
+    responsavel_nome = Column(String(150), nullable=True)
+    responsavel_parentesco = Column(String(80), nullable=True)
+    responsavel_cpf_rg = Column(String(50), nullable=True)
+    responsavel_telefone = Column(String(50), nullable=True)
+    responsavel_endereco = Column(String(255), nullable=True)
+
+    agressor_nome = Column(String(150), nullable=True)
+    agressor_vinculo = Column(String(80), nullable=True)
+    agressor_cpf_rg = Column(String(50), nullable=True)
+    agressor_endereco = Column(String(255), nullable=True)
+
+    relato_situacao = Column(Text, nullable=True)
+    medidas_aplicadas = Column(Text, nullable=True)
+    encaminhamento = Column(String(150), nullable=True)
+
+    conselheiro_responsavel = Column(String(150), nullable=True)
+    conselheiros_apoio = Column(Text, nullable=True)
+    coordenacao_ct = Column(String(150), nullable=True)
+
+    ocorrencia = relationship("Ocorrencia", back_populates="ficha_conselho_tutelar")
 
 class Resposta(Base):
     __tablename__ = "respostas"

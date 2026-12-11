@@ -1094,20 +1094,24 @@ async function loadOcorrencias() {
                 const s = o.status.toLowerCase();
                 const isPanic = o.titulo && (o.titulo.toLowerCase().includes('pânico') || o.titulo.toLowerCase().includes('panico'));
                 const isGCM = isPanic || (o.secretaria_nome && (o.secretaria_nome.toLowerCase().includes('guarda') || o.secretaria_nome.toLowerCase().includes('gcm') || o.secretaria_nome.toLowerCase().includes('segurança') || o.secretaria_nome.toLowerCase().includes('seguranca')));
+                const isConselhoTutelar = (parseInt(o.secretaria_id) === 46) || (o.secretaria_nome && o.secretaria_nome.toLowerCase().includes('conselho tutelar'));
                 const hasFichaData = o.ficha_policial && (o.ficha_policial.vitima_nome || o.ficha_policial.descricao_detalhada || o.ficha_policial.agentes_envolvidos);
+                const hasFichaCtData = o.ficha_conselho_tutelar && (o.ficha_conselho_tutelar.crianca_nome || o.ficha_conselho_tutelar.relato_situacao || o.ficha_conselho_tutelar.conselheiro_responsavel);
 
                 const user = getUserInfo();
                 const userSecName = (user && user.secretaria_nome ? user.secretaria_nome : '').toLowerCase();
                 const userEmail = (user && user.email ? user.email : '').toLowerCase();
                 const isSecMulher = currentSecId === 16 || userSecName.includes('mulher') || userSecName.includes('patrulha') || userEmail.includes('patrulhamariadapenha');
+                const isConselhoTutelarUser = parseInt(currentSecId) === 46 || userSecName.includes('conselho tutelar');
 
                 const printBtn = `<button class="btn btn-outline" title="Imprimir" onclick="imprimirProtocolo('${o.id}')"><i class="fa-solid fa-print"></i></button>`;
                 
+                const hasSpecialFicha = isGCM || isSecMulher || isConselhoTutelar || isConselhoTutelarUser;
                 let updateBtnText = 'Atualizar';
                 if (s === 'resolvido') updateBtnText = 'Ver/Editar Ficha';
-                else if (isGCM || isSecMulher) updateBtnText = 'Preencher Ficha';
+                else if (hasSpecialFicha) updateBtnText = 'Preencher Ficha';
                 
-                const updateBtn = (s === 'resolvido' && !isGCM && !isSecMulher && !hasFichaData) ? '' : `<button class="btn btn-primary" onclick="openResponseModal('${o.id}', '${encodeURIComponent(o.titulo)}', '${encodeURIComponent(o.secretaria_nome || '')}')">${updateBtnText}</button>`;
+                const updateBtn = (s === 'resolvido' && !hasSpecialFicha && !hasFichaData && !hasFichaCtData) ? '' : `<button class="btn btn-primary" onclick="openResponseModal('${o.id}', '${encodeURIComponent(o.titulo)}', '${encodeURIComponent(o.secretaria_nome || '')}')">${updateBtnText}</button>`;
                 const statusBtn = `<div style="display: flex; gap: 5px;">${printBtn}${updateBtn}</div>`;
 
                 html += `
@@ -1158,85 +1162,166 @@ function openResponseModal(id, title, secNome = '') {
     const userSecName = (user && user.secretaria_nome ? user.secretaria_nome : '').toLowerCase();
     const userEmail = (user && user.email ? user.email : '').toLowerCase();
     const isSecMulherUser = currentSecId === 16 || userSecName.includes('mulher') || userSecName.includes('patrulha') || userEmail.includes('patrulhamariadapenha');
+    const isConselhoTutelarUser = parseInt(currentSecId) === 46 || userSecName.includes('conselho tutelar');
+    const isConselhoTutelar = (oc && parseInt(oc.secretaria_id) === 46) || secNome.toLowerCase().includes('conselho tutelar');
     const isPanicTitle = title.toLowerCase().includes('pânico') || title.toLowerCase().includes('panico');
     const isGCM = isPanicTitle || secNome.toLowerCase().includes('guarda') || secNome.toLowerCase().includes('gcm') || secNome.toLowerCase().includes('segurança') || secNome.toLowerCase().includes('seguranca');
     
     const fichaContainer = document.getElementById('fichaPolicialContainer');
+    const fichaCtContainer = document.getElementById('fichaConselhoTutelarContainer');
     const printBtn = document.getElementById('btnPrintFicha');
-    
-    if (fichaContainer) {
-        if (isGCM || isSecMulherUser) {
-            fichaContainer.style.display = 'block';
-            fichaContainer.dataset.hasFicha = 'true';
-            if (document.getElementById('respStatus')) document.getElementById('respStatus').value = 'resolvido';
-            const modalBox = document.getElementById('modalResponseCard');
-            if (modalBox) {
-                modalBox.style.maxWidth = window.innerWidth > 768 ? 'calc(100% - 300px)' : '95%';
-                modalBox.style.marginLeft = window.innerWidth > 768 ? '280px' : '0';
-            }
-            if (printBtn) {
-                printBtn.style.display = 'block';
-                printBtn.onclick = () => imprimirFichaPolicial(id);
-            }
+    const modalBox = document.getElementById('modalResponseCard');
 
-            // Pre-fill existing ficha fields if available
-            if (oc && oc.ficha_policial) {
-                const fp = oc.ficha_policial;
-                const setVal = (fieldId, val) => {
-                    const el = document.getElementById(fieldId);
-                    if (el && val !== undefined && val !== null) el.value = val;
-                };
-                setVal('fp_data_fato', fp.data_fato);
-                setVal('fp_hora_fato', fp.hora_fato);
-                setVal('fp_hora_registro', fp.hora_registro);
-                setVal('fp_tipo_ocorrencia_outro', fp.tipo_ocorrencia_outro);
-                setVal('fp_vitima_nome', fp.vitima_nome || (oc.usuario_nome || ''));
-                setVal('fp_vitima_cpf_rg', fp.vitima_cpf_rg);
-                setVal('fp_vitima_data_nascimento', fp.vitima_data_nascimento);
-                setVal('fp_vitima_endereco', fp.vitima_endereco || (oc.rua || ''));
-                setVal('fp_vitima_telefone', fp.vitima_telefone);
-                setVal('fp_suspeito_nome', fp.suspeito_nome);
-                setVal('fp_suspeito_apelido', fp.suspeito_apelido);
-                setVal('fp_suspeito_cpf_rg', fp.suspeito_cpf_rg);
-                setVal('fp_suspeito_data_nascimento', fp.suspeito_data_nascimento);
-                setVal('fp_suspeito_endereco', fp.suspeito_endereco);
-                setVal('fp_suspeito_caracteristicas', fp.suspeito_caracteristicas);
-                setVal('fp_objetos_envolvidos', fp.objetos_envolvidos);
-                setVal('fp_descricao_detalhada', fp.descricao_detalhada || (oc.descricao || ''));
-                setVal('fp_uso_algemas', fp.uso_algemas);
-                setVal('fp_uso_algemas_justificativa', fp.uso_algemas_justificativa);
-                setVal('fp_emprego_forca', fp.emprego_forca);
-                setVal('fp_emprego_forca_tipo', fp.emprego_forca_tipo);
-                setVal('fp_emprego_forca_justificativa', fp.emprego_forca_justificativa);
-                setVal('fp_providencias_gcm', fp.providencias_gcm);
-                setVal('fp_agentes_envolvidos', fp.agentes_envolvidos);
-                setVal('fp_viatura', fp.viatura);
-                setVal('fp_encaminhamento', fp.encaminhamento);
-                setVal('fp_agente_responsavel', fp.agente_responsavel);
-                setVal('fp_comandante_geral', fp.comandante_geral);
-                if (fp.tipo_ocorrencia) {
-                    const radio = document.querySelector(`input[name="fp_tipo_ocorrencia"][value="${fp.tipo_ocorrencia}"]`);
-                    if (radio) radio.checked = true;
-                }
-            } else if (oc) {
-                const setVal = (fieldId, val) => {
-                    const el = document.getElementById(fieldId);
-                    if (el && val !== undefined && val !== null) el.value = val;
-                };
-                setVal('fp_vitima_nome', oc.usuario_nome || '');
-                setVal('fp_vitima_endereco', oc.rua || '');
-                setVal('fp_descricao_detalhada', oc.descricao || '');
-            }
-        } else {
+    // Reset all fields in both ficha containers so stale values never carry over
+    [fichaContainer, fichaCtContainer].forEach(c => {
+        if (!c) return;
+        c.querySelectorAll('input[type="text"], input[type="date"], input[type="time"], textarea, select').forEach(i => i.value = '');
+        c.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+    });
+
+    const setVal = (fieldId, val) => {
+        const el = document.getElementById(fieldId);
+        if (el && val !== undefined && val !== null) el.value = val;
+    };
+
+    if (isConselhoTutelar || isConselhoTutelarUser) {
+        if (fichaContainer) {
             fichaContainer.style.display = 'none';
             fichaContainer.dataset.hasFicha = 'false';
-            const modalBox = document.getElementById('modalResponseCard');
-            if (modalBox) {
-                modalBox.style.maxWidth = '600px';
-                modalBox.style.marginLeft = '0';
-            }
-            if (printBtn) printBtn.style.display = 'none';
         }
+        if (fichaCtContainer) {
+            fichaCtContainer.style.display = 'block';
+            fichaCtContainer.dataset.hasFichaCt = 'true';
+        }
+        if (document.getElementById('respStatus')) document.getElementById('respStatus').value = 'resolvido';
+        if (modalBox) {
+            modalBox.style.maxWidth = window.innerWidth > 768 ? 'calc(100% - 300px)' : '95%';
+            modalBox.style.marginLeft = window.innerWidth > 768 ? '280px' : '0';
+        }
+        if (printBtn) {
+            printBtn.style.display = 'block';
+            printBtn.style.borderColor = '#be185d';
+            printBtn.style.color = '#be185d';
+            printBtn.onclick = () => imprimirFichaConselhoTutelar(id);
+        }
+
+        if (oc && oc.ficha_conselho_tutelar) {
+            const ct = oc.ficha_conselho_tutelar;
+            setVal('ct_data_atendimento', ct.data_atendimento);
+            setVal('ct_hora_atendimento', ct.hora_atendimento);
+            setVal('ct_origem_denuncia', ct.origem_denuncia);
+            setVal('ct_tipo_violacao_outro', ct.tipo_violacao_outro);
+            setVal('ct_crianca_nome', ct.crianca_nome);
+            setVal('ct_crianca_data_nascimento', ct.crianca_data_nascimento);
+            setVal('ct_crianca_idade', ct.crianca_idade);
+            setVal('ct_crianca_sexo', ct.crianca_sexo);
+            setVal('ct_crianca_escola', ct.crianca_escola);
+            setVal('ct_crianca_endereco', ct.crianca_endereco || (oc.rua || ''));
+            setVal('ct_responsavel_nome', ct.responsavel_nome);
+            setVal('ct_responsavel_parentesco', ct.responsavel_parentesco);
+            setVal('ct_responsavel_cpf_rg', ct.responsavel_cpf_rg);
+            setVal('ct_responsavel_telefone', ct.responsavel_telefone);
+            setVal('ct_responsavel_endereco', ct.responsavel_endereco);
+            setVal('ct_agressor_nome', ct.agressor_nome);
+            setVal('ct_agressor_vinculo', ct.agressor_vinculo);
+            setVal('ct_agressor_cpf_rg', ct.agressor_cpf_rg);
+            setVal('ct_agressor_endereco', ct.agressor_endereco);
+            setVal('ct_relato_situacao', ct.relato_situacao || (oc.descricao || ''));
+            setVal('ct_medidas_aplicadas', ct.medidas_aplicadas);
+            setVal('ct_encaminhamento', ct.encaminhamento);
+            setVal('ct_conselheiro_responsavel', ct.conselheiro_responsavel);
+            setVal('ct_conselheiros_apoio', ct.conselheiros_apoio);
+            setVal('ct_coordenacao_ct', ct.coordenacao_ct);
+            if (ct.tipo_violacao) {
+                const radio = document.querySelector(`input[name="ct_tipo_violacao"][value="${ct.tipo_violacao}"]`);
+                if (radio) radio.checked = true;
+            }
+        } else if (oc) {
+            setVal('ct_origem_denuncia', 'Plataforma Digital');
+            setVal('ct_crianca_endereco', oc.rua || '');
+            setVal('ct_relato_situacao', oc.descricao || '');
+            // Pre-select violation type if occurrence title matches an option
+            const tLower = (oc.titulo || '').toLowerCase();
+            const ctRadios = document.querySelectorAll('input[name="ct_tipo_violacao"]');
+            ctRadios.forEach(r => {
+                if (tLower.includes(r.value.toLowerCase().split(' / ')[0])) {
+                    r.checked = true;
+                }
+            });
+        }
+    } else if (fichaContainer && (isGCM || isSecMulherUser)) {
+        if (fichaCtContainer) {
+            fichaCtContainer.style.display = 'none';
+            fichaCtContainer.dataset.hasFichaCt = 'false';
+        }
+        fichaContainer.style.display = 'block';
+        fichaContainer.dataset.hasFicha = 'true';
+        if (document.getElementById('respStatus')) document.getElementById('respStatus').value = 'resolvido';
+        if (modalBox) {
+            modalBox.style.maxWidth = window.innerWidth > 768 ? 'calc(100% - 300px)' : '95%';
+            modalBox.style.marginLeft = window.innerWidth > 768 ? '280px' : '0';
+        }
+        if (printBtn) {
+            printBtn.style.display = 'block';
+            printBtn.style.borderColor = '#1e3a8a';
+            printBtn.style.color = '#1e3a8a';
+            printBtn.onclick = () => imprimirFichaPolicial(id);
+        }
+
+        // Pre-fill existing ficha fields if available
+        if (oc && oc.ficha_policial) {
+            const fp = oc.ficha_policial;
+            setVal('fp_data_fato', fp.data_fato);
+            setVal('fp_hora_fato', fp.hora_fato);
+            setVal('fp_hora_registro', fp.hora_registro);
+            setVal('fp_tipo_ocorrencia_outro', fp.tipo_ocorrencia_outro);
+            setVal('fp_vitima_nome', fp.vitima_nome || (oc.usuario_nome || ''));
+            setVal('fp_vitima_cpf_rg', fp.vitima_cpf_rg);
+            setVal('fp_vitima_data_nascimento', fp.vitima_data_nascimento);
+            setVal('fp_vitima_endereco', fp.vitima_endereco || (oc.rua || ''));
+            setVal('fp_vitima_telefone', fp.vitima_telefone);
+            setVal('fp_suspeito_nome', fp.suspeito_nome);
+            setVal('fp_suspeito_apelido', fp.suspeito_apelido);
+            setVal('fp_suspeito_cpf_rg', fp.suspeito_cpf_rg);
+            setVal('fp_suspeito_data_nascimento', fp.suspeito_data_nascimento);
+            setVal('fp_suspeito_endereco', fp.suspeito_endereco);
+            setVal('fp_suspeito_caracteristicas', fp.suspeito_caracteristicas);
+            setVal('fp_objetos_envolvidos', fp.objetos_envolvidos);
+            setVal('fp_descricao_detalhada', fp.descricao_detalhada || (oc.descricao || ''));
+            setVal('fp_uso_algemas', fp.uso_algemas);
+            setVal('fp_uso_algemas_justificativa', fp.uso_algemas_justificativa);
+            setVal('fp_emprego_forca', fp.emprego_forca);
+            setVal('fp_emprego_forca_tipo', fp.emprego_forca_tipo);
+            setVal('fp_emprego_forca_justificativa', fp.emprego_forca_justificativa);
+            setVal('fp_providencias_gcm', fp.providencias_gcm);
+            setVal('fp_agentes_envolvidos', fp.agentes_envolvidos);
+            setVal('fp_viatura', fp.viatura);
+            setVal('fp_encaminhamento', fp.encaminhamento);
+            setVal('fp_agente_responsavel', fp.agente_responsavel);
+            setVal('fp_comandante_geral', fp.comandante_geral);
+            if (fp.tipo_ocorrencia) {
+                const radio = document.querySelector(`input[name="fp_tipo_ocorrencia"][value="${fp.tipo_ocorrencia}"]`);
+                if (radio) radio.checked = true;
+            }
+        } else if (oc) {
+            setVal('fp_vitima_nome', oc.usuario_nome || '');
+            setVal('fp_vitima_endereco', oc.rua || '');
+            setVal('fp_descricao_detalhada', oc.descricao || '');
+        }
+    } else {
+        if (fichaContainer) {
+            fichaContainer.style.display = 'none';
+            fichaContainer.dataset.hasFicha = 'false';
+        }
+        if (fichaCtContainer) {
+            fichaCtContainer.style.display = 'none';
+            fichaCtContainer.dataset.hasFichaCt = 'false';
+        }
+        if (modalBox) {
+            modalBox.style.maxWidth = '600px';
+            modalBox.style.marginLeft = '0';
+        }
+        if (printBtn) printBtn.style.display = 'none';
     }
 
     document.getElementById('modalResponse').style.display = 'flex';
@@ -1247,11 +1332,15 @@ function openResponseModal(id, title, secNome = '') {
 async function confirmResolution(id) {
     const fichaContainer = document.getElementById('fichaPolicialContainer');
     const isFichaActive = fichaContainer && fichaContainer.dataset.hasFicha === 'true';
+    const fichaCtContainer = document.getElementById('fichaConselhoTutelarContainer');
+    const isFichaCtActive = fichaCtContainer && fichaCtContainer.dataset.hasFichaCt === 'true';
 
     let resp = document.getElementById('respText') ? document.getElementById('respText').value : '';
     if (!resp) {
         if (isFichaActive) {
             resp = "Ficha de Ocorrência Policial (GCM) preenchida e finalizada.";
+        } else if (isFichaCtActive) {
+            resp = "Ficha de Atendimento do Conselho Tutelar preenchida e finalizada.";
         } else {
             return alert("Por favor, digite uma resposta para o cidadão.");
         }
@@ -1264,7 +1353,7 @@ async function confirmResolution(id) {
     if (fotoInput && fotoInput.files.length > 0) {
         formData.append('foto_resolucao', fotoInput.files[0]);
     }
-    const selStatus = isFichaActive ? 'resolvido' : (document.getElementById('respStatus') ? document.getElementById('respStatus').value : 'resolvido');
+    const selStatus = (isFichaActive || isFichaCtActive) ? 'resolvido' : (document.getElementById('respStatus') ? document.getElementById('respStatus').value : 'resolvido');
     
     if (isFichaActive) {
         formData.append('has_ficha', 'true');
@@ -1280,6 +1369,20 @@ async function confirmResolution(id) {
         const tipoRadio = document.querySelector('input[name="fp_tipo_ocorrencia"]:checked');
         if (tipoRadio) formData.append('fp_tipo_ocorrencia', tipoRadio.value);
     }
+
+    if (isFichaCtActive) {
+        formData.append('has_ficha_ct', 'true');
+
+        const ctFields = ['ct_data_atendimento', 'ct_hora_atendimento', 'ct_origem_denuncia', 'ct_tipo_violacao_outro', 'ct_crianca_nome', 'ct_crianca_data_nascimento', 'ct_crianca_idade', 'ct_crianca_sexo', 'ct_crianca_escola', 'ct_crianca_endereco', 'ct_responsavel_nome', 'ct_responsavel_parentesco', 'ct_responsavel_cpf_rg', 'ct_responsavel_telefone', 'ct_responsavel_endereco', 'ct_agressor_nome', 'ct_agressor_vinculo', 'ct_agressor_cpf_rg', 'ct_agressor_endereco', 'ct_relato_situacao', 'ct_medidas_aplicadas', 'ct_encaminhamento', 'ct_conselheiro_responsavel', 'ct_conselheiros_apoio', 'ct_coordenacao_ct'];
+
+        ctFields.forEach(field => {
+            const el = document.getElementById(field);
+            if (el) formData.append(field, el.value);
+        });
+
+        const ctTipoRadio = document.querySelector('input[name="ct_tipo_violacao"]:checked');
+        if (ctTipoRadio) formData.append('ct_tipo_violacao', ctTipoRadio.value);
+    }
     
     try {
         const res = await fetch(`${API_URL}/ocorrencias/${id}/status?status=${selStatus}`, {
@@ -1292,12 +1395,13 @@ async function confirmResolution(id) {
             if (document.getElementById('respFoto')) document.getElementById('respFoto').value = "";
             
             // Clear ficha fields
-            if (fichaContainer) {
-                const inputs = fichaContainer.querySelectorAll('input[type="text"], input[type="date"], input[type="time"], textarea, select');
+            [fichaContainer, fichaCtContainer].forEach(c => {
+                if (!c) return;
+                const inputs = c.querySelectorAll('input[type="text"], input[type="date"], input[type="time"], textarea, select');
                 inputs.forEach(i => i.value = '');
-                const radios = fichaContainer.querySelectorAll('input[type="radio"]');
+                const radios = c.querySelectorAll('input[type="radio"]');
                 radios.forEach(r => r.checked = false);
-            }
+            });
 
             loadOcorrencias();
             loadDashboard();
@@ -4636,6 +4740,173 @@ function imprimirFichaPolicial(id) {
                 </div>
             </div>
 
+        </body>
+        </html>
+    `);
+    win.document.close();
+    win.focus();
+    setTimeout(() => { win.print(); }, 500);
+}
+
+function imprimirFichaConselhoTutelar(id) {
+    const esc = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const val = (elId) => esc(document.getElementById(elId)?.value || '');
+
+    const dataAtend = val('ct_data_atendimento');
+    const horaAtend = val('ct_hora_atendimento');
+    const origem = val('ct_origem_denuncia');
+    const tipoChecked = document.querySelector('input[name="ct_tipo_violacao"]:checked')?.value || '';
+    const tipoOutro = document.getElementById('ct_tipo_violacao_outro')?.value || '';
+    const tipoViolacao = esc(tipoChecked === 'Outro' && tipoOutro ? `Outro: ${tipoOutro}` : (tipoChecked || tipoOutro));
+
+    const criancaNome = val('ct_crianca_nome');
+    const criancaNasc = val('ct_crianca_data_nascimento');
+    const criancaIdade = val('ct_crianca_idade');
+    const criancaSexo = val('ct_crianca_sexo');
+    const criancaEscola = val('ct_crianca_escola');
+    const criancaEnd = val('ct_crianca_endereco');
+
+    const respNome = val('ct_responsavel_nome');
+    const respParentesco = val('ct_responsavel_parentesco');
+    const respDoc = val('ct_responsavel_cpf_rg');
+    const respTel = val('ct_responsavel_telefone');
+    const respEnd = val('ct_responsavel_endereco');
+
+    const agressorNome = val('ct_agressor_nome');
+    const agressorVinculo = val('ct_agressor_vinculo');
+    const agressorDoc = val('ct_agressor_cpf_rg');
+    const agressorEnd = val('ct_agressor_endereco');
+
+    const relato = val('ct_relato_situacao');
+    const medidas = val('ct_medidas_aplicadas');
+    const encaminhamento = val('ct_encaminhamento');
+
+    const conselheiroResp = val('ct_conselheiro_responsavel');
+    const conselheirosApoio = val('ct_conselheiros_apoio');
+    const coordenacao = val('ct_coordenacao_ct');
+
+    const win = window.open('', '_blank');
+    if (!win) return alert('Permita pop-ups para imprimir a ficha.');
+    win.document.write(`
+        <html>
+        <head>
+            <title>Ficha de Atendimento - Conselho Tutelar #${id}</title>
+            <style>
+                body { font-family: Arial, sans-serif; padding: 20px; line-height: 1.4; color: #000; }
+                h2 { text-align: center; border-bottom: 2px solid #be185d; color: #be185d; padding-bottom: 10px; margin-bottom: 20px; }
+                .section { margin-bottom: 16px; border: 1px solid #ccc; padding: 10px; page-break-inside: avoid; }
+                .section-title { font-weight: bold; background: #fdf2f8; color: #9d174d; padding: 5px 8px; margin: -10px -10px 10px -10px; border-bottom: 1px solid #f472b6; font-size: 0.9em; }
+                .row { display: flex; margin-bottom: 6px; gap: 8px; }
+                .col { flex: 1; padding: 0 4px; }
+                .label { font-weight: bold; font-size: 0.8em; color: #555; }
+                .val { border-bottom: 1px solid #333; min-height: 1.2em; display: inline-block; width: 100%; font-size: 0.95em; }
+                .sigilo { text-align: center; font-size: 0.78em; color: #666; margin-top: 20px; font-style: italic; }
+                @media print {
+                    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                }
+            </style>
+        </head>
+        <body>
+            <div style="text-align: center; margin-bottom: 12px;">
+                <img src="${window.location.origin}/images/logo-prefeitura.png" alt="Logo Prefeitura" style="max-height: 90px;" onerror="this.style.display='none'">
+                <div style="font-size: 0.85em; font-weight: bold; margin-top: 4px;">PREFEITURA MUNICIPAL DE COLÔNIA LEOPOLDINA - AL</div>
+                <div style="font-size: 0.8em; color: #555;">CONSELHO TUTELAR DOS DIREITOS DA CRIANÇA E DO ADOLESCENTE (ECA)</div>
+            </div>
+            <h2>Ficha de Atendimento - Conselho Tutelar - Protocolo #${id}</h2>
+
+            <div class="section">
+                <div class="section-title">1. IDENTIFICAÇÃO DO ATENDIMENTO</div>
+                <div class="row">
+                    <div class="col"><div class="label">Data do Atendimento:</div><div class="val">${dataAtend}</div></div>
+                    <div class="col"><div class="label">Hora do Atendimento:</div><div class="val">${horaAtend}</div></div>
+                    <div class="col"><div class="label">Origem da Denúncia:</div><div class="val">${origem}</div></div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">2. TIPO DE VIOLAÇÃO / DENÚNCIA (ECA)</div>
+                <div class="row">
+                    <div class="col"><div class="val">${tipoViolacao}</div></div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">3. DADOS DA CRIANÇA / ADOLESCENTE</div>
+                <div class="row">
+                    <div class="col" style="flex:2"><div class="label">Nome Completo:</div><div class="val">${criancaNome}</div></div>
+                    <div class="col"><div class="label">Data Nasc.:</div><div class="val">${criancaNasc}</div></div>
+                    <div class="col"><div class="label">Idade:</div><div class="val">${criancaIdade}</div></div>
+                </div>
+                <div class="row">
+                    <div class="col"><div class="label">Sexo:</div><div class="val">${criancaSexo}</div></div>
+                    <div class="col" style="flex:2"><div class="label">Escola / Série:</div><div class="val">${criancaEscola}</div></div>
+                </div>
+                <div class="row">
+                    <div class="col"><div class="label">Endereço:</div><div class="val">${criancaEnd}</div></div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">4. DADOS DOS PAIS / RESPONSÁVEL LEGAL</div>
+                <div class="row">
+                    <div class="col" style="flex:2"><div class="label">Nome:</div><div class="val">${respNome}</div></div>
+                    <div class="col"><div class="label">Parentesco:</div><div class="val">${respParentesco}</div></div>
+                </div>
+                <div class="row">
+                    <div class="col"><div class="label">CPF/RG:</div><div class="val">${respDoc}</div></div>
+                    <div class="col"><div class="label">Telefone:</div><div class="val">${respTel}</div></div>
+                </div>
+                <div class="row">
+                    <div class="col"><div class="label">Endereço:</div><div class="val">${respEnd}</div></div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">5. DADOS DO SUPOSTO AGRESSOR / ENVOLVIDO</div>
+                <div class="row">
+                    <div class="col" style="flex:2"><div class="label">Nome:</div><div class="val">${agressorNome}</div></div>
+                    <div class="col"><div class="label">Vínculo:</div><div class="val">${agressorVinculo}</div></div>
+                </div>
+                <div class="row">
+                    <div class="col"><div class="label">CPF/RG:</div><div class="val">${agressorDoc}</div></div>
+                    <div class="col" style="flex:2"><div class="label">Endereço / Localização:</div><div class="val">${agressorEnd}</div></div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">6. RELATO DETALHADO DA SITUAÇÃO / VISITA DOMICILIAR</div>
+                <div class="row">
+                    <div class="col"><div class="val" style="min-height: 75px; white-space: pre-wrap;">${relato}</div></div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">7. MEDIDAS DE PROTEÇÃO APLICADAS (ART. 101 / 129 ECA) E PROVIDÊNCIAS</div>
+                <div class="row">
+                    <div class="col"><div class="val" style="min-height: 60px; white-space: pre-wrap;">${medidas}</div></div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">8. ENCAMINHAMENTO E EQUIPE</div>
+                <div class="row">
+                    <div class="col"><div class="label">Encaminhamento:</div><div class="val">${encaminhamento}</div></div>
+                </div>
+                <div class="row" style="margin-top: 8px;">
+                    <div class="col"><div class="label">Conselheiros de Apoio / Equipe:</div><div class="val" style="min-height: 36px; white-space: pre-wrap;">${conselheirosApoio}</div></div>
+                </div>
+            </div>
+
+            <div style="margin-top: 48px; display: flex; justify-content: space-around; text-align: center;">
+                <div style="width: 42%;">
+                    <div style="border-top: 1px solid #000; padding-top: 5px; font-weight: bold;">${conselheiroResp || 'Conselheiro Tutelar Responsável'}</div>
+                </div>
+                <div style="width: 42%;">
+                    <div style="border-top: 1px solid #000; padding-top: 5px; font-weight: bold;">${coordenacao || 'Coordenação do Conselho Tutelar'}</div>
+                </div>
+            </div>
+
+            <div class="sigilo">Documento sigiloso nos termos do Estatuto da Criança e do Adolescente (Lei nº 8.069/1990).</div>
         </body>
         </html>
     `);

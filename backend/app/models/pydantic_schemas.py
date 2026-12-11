@@ -90,6 +90,37 @@ class FichaPolicialResponse(BaseModel):
     comandante_geral: Optional[str] = None
     model_config = ConfigDict(from_attributes=True)
 
+class FichaConselhoTutelarResponse(BaseModel):
+    id: int
+    ocorrencia_id: int
+    data_atendimento: Optional[str] = None
+    hora_atendimento: Optional[str] = None
+    origem_denuncia: Optional[str] = None
+    tipo_violacao: Optional[str] = None
+    tipo_violacao_outro: Optional[str] = None
+    crianca_nome: Optional[str] = None
+    crianca_data_nascimento: Optional[str] = None
+    crianca_idade: Optional[str] = None
+    crianca_sexo: Optional[str] = None
+    crianca_escola: Optional[str] = None
+    crianca_endereco: Optional[str] = None
+    responsavel_nome: Optional[str] = None
+    responsavel_parentesco: Optional[str] = None
+    responsavel_cpf_rg: Optional[str] = None
+    responsavel_telefone: Optional[str] = None
+    responsavel_endereco: Optional[str] = None
+    agressor_nome: Optional[str] = None
+    agressor_vinculo: Optional[str] = None
+    agressor_cpf_rg: Optional[str] = None
+    agressor_endereco: Optional[str] = None
+    relato_situacao: Optional[str] = None
+    medidas_aplicadas: Optional[str] = None
+    encaminhamento: Optional[str] = None
+    conselheiro_responsavel: Optional[str] = None
+    conselheiros_apoio: Optional[str] = None
+    coordenacao_ct: Optional[str] = None
+    model_config = ConfigDict(from_attributes=True)
+
 class OcorrenciaResponse(OcorrenciaBase):
     id: Optional[int] = None
     protocolo: Optional[str] = None
@@ -106,6 +137,7 @@ class OcorrenciaResponse(OcorrenciaBase):
     secretaria_nome: Optional[str] = None
     respostas: Optional[List[RespostaResponse]] = []
     ficha_policial: Optional[FichaPolicialResponse] = None
+    ficha_conselho_tutelar: Optional[FichaConselhoTutelarResponse] = None
     model_config = ConfigDict(from_attributes=True)
 
 class LogAuditoriaBase(BaseModel):

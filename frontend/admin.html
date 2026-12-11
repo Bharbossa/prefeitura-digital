@@ -80,7 +80,8 @@
     <!-- Sidebar -->
     <aside class="sidebar">
         <div class="sidebar-header">
-            <img src="images/admin-icon-192.png?v=4" alt="Colônia Digital" style="height: 36px; width: 36px; border-radius: 8px; object-fit: cover;">
+            <img src="images/admin-icon-192.png?v=4" alt="Colônia Digital"
+                style="height: 36px; width: 36px; border-radius: 8px; object-fit: cover;">
             <span>COLÔNIA DIGITAL</span>
         </div>
         <nav id="sideNav">
@@ -108,12 +109,17 @@
                 </div>
             </div>
             <div style="display: flex; align-items: center; gap: 1rem;">
-                <div style="display: flex; gap: 0.5rem; align-items: center; border-right: 1px solid var(--border); padding-right: 15px;">
-                    <button onclick="testarAlertaSegurancaSMS()" title="Testar Disparo de SMS de Alerta" class="btn btn-sm btn-outline" style="border-color: #ef4444; color: #ef4444; font-size: 0.85rem; padding: 4px 10px; display: inline-flex; align-items: center; gap: 4px;">
+                <div
+                    style="display: flex; gap: 0.5rem; align-items: center; border-right: 1px solid var(--border); padding-right: 15px;">
+                    <button onclick="testarAlertaSegurancaSMS()" title="Testar Disparo de SMS de Alerta"
+                        class="btn btn-sm btn-outline"
+                        style="border-color: #ef4444; color: #ef4444; font-size: 0.85rem; padding: 4px 10px; display: inline-flex; align-items: center; gap: 4px;">
                         <i class="fa-solid fa-shield-halved"></i> Testar Alerta SMS
                     </button>
-                    <button onclick="changeFontSize(1)" title="Aumentar Fonte" style="background: transparent; border: 1px solid var(--border); color: var(--text-primary); border-radius: 4px; padding: 2px 8px; font-weight: bold; cursor: pointer; font-size: 0.9rem; transition: background 0.3s;">A+</button>
-                    <button onclick="changeFontSize(-1)" title="Diminuir Fonte" style="background: transparent; border: 1px solid var(--border); color: var(--text-primary); border-radius: 4px; padding: 2px 8px; font-weight: bold; cursor: pointer; font-size: 0.8rem; transition: background 0.3s;">A-</button>
+                    <button onclick="changeFontSize(1)" title="Aumentar Fonte"
+                        style="background: transparent; border: 1px solid var(--border); color: var(--text-primary); border-radius: 4px; padding: 2px 8px; font-weight: bold; cursor: pointer; font-size: 0.9rem; transition: background 0.3s;">A+</button>
+                    <button onclick="changeFontSize(-1)" title="Diminuir Fonte"
+                        style="background: transparent; border: 1px solid var(--border); color: var(--text-primary); border-radius: 4px; padding: 2px 8px; font-weight: bold; cursor: pointer; font-size: 0.8rem; transition: background 0.3s;">A-</button>
                 </div>
                 <div class="theme-switch-wrapper">
                     <label class="theme-switch" for="checkbox">
@@ -168,27 +174,42 @@
         <section id="mapas" class="section">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
                 <div>
-                    <h3><i class="fa-solid fa-map-location-dot" style="color: #ef4444;"></i> Inteligência Geográfica</h3>
-                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.25rem;">Visualização espacial de ocorrências e distribuição populacional.</p>
+                    <h3><i class="fa-solid fa-map-location-dot" style="color: #ef4444;"></i> Inteligência Geográfica
+                    </h3>
+                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.25rem;">Visualização espacial
+                        de ocorrências e distribuição populacional.</p>
                 </div>
             </div>
 
             <!-- Inteligência Geográfica -->
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;" id="geoDataContainer">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;"
+                id="geoDataContainer">
                 <div class="stat-card">
-                    <h3 style="margin-bottom: 0.5rem;"><i class="fa-solid fa-fire" style="color: #ef4444;"></i> Mapa de Calor de Ocorrências</h3>
-                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;">Áreas com maior volume de solicitações (manchas quentes).</p>
-                    <div id="heatmapAdminDiv" style="height: 450px; width: 100%; border-radius: 12px; border: 1px solid var(--border); z-index: 1;"></div>
+                    <h3 style="margin-bottom: 0.5rem;"><i class="fa-solid fa-fire" style="color: #ef4444;"></i> Mapa de
+                        Calor de Ocorrências</h3>
+                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;">Áreas com maior volume
+                        de solicitações (manchas quentes).</p>
+                    <div id="heatmapAdminDiv"
+                        style="height: 450px; width: 100%; border-radius: 12px; border: 1px solid var(--border); z-index: 1;">
+                    </div>
                 </div>
                 <div class="stat-card">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
-                        <h3 style="margin: 0;"><i class="fa-solid fa-users-viewfinder" style="color: #3b82f6;"></i> Usuários por Bairro / Endereço</h3>
-                        <div class="btn-group" style="display: flex; gap: 4px; background: rgba(255,255,255,0.05); padding: 4px; border-radius: 8px; border: 1px solid var(--border);">
-                            <button id="btnBairro" class="btn btn-sm btn-primary" style="padding: 4px 12px; font-size: 0.75rem; border-radius: 6px;" onclick="switchBairrosChart('bairros')">Por Bairro</button>
-                            <button id="btnRua" class="btn btn-sm btn-outline" style="padding: 4px 12px; font-size: 0.75rem; border-radius: 6px;" onclick="switchBairrosChart('ruas')">Por Rua</button>
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
+                        <h3 style="margin: 0;"><i class="fa-solid fa-users-viewfinder" style="color: #3b82f6;"></i>
+                            Usuários por Bairro / Endereço</h3>
+                        <div class="btn-group"
+                            style="display: flex; gap: 4px; background: rgba(255,255,255,0.05); padding: 4px; border-radius: 8px; border: 1px solid var(--border);">
+                            <button id="btnBairro" class="btn btn-sm btn-primary"
+                                style="padding: 4px 12px; font-size: 0.75rem; border-radius: 6px;"
+                                onclick="switchBairrosChart('bairros')">Por Bairro</button>
+                            <button id="btnRua" class="btn btn-sm btn-outline"
+                                style="padding: 4px 12px; font-size: 0.75rem; border-radius: 6px;"
+                                onclick="switchBairrosChart('ruas')">Por Rua</button>
                         </div>
                     </div>
-                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;">Ranking das regiões com mais cidadãos ativos.</p>
+                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;">Ranking das regiões
+                        com mais cidadãos ativos.</p>
                     <div style="position: relative; height: 450px;">
                         <canvas id="bairrosChart"></canvas>
                     </div>
@@ -197,11 +218,16 @@
 
             <!-- Mapa de Cidadãos por Localidade (Ampliado no Computador) -->
             <div class="stat-card" style="margin-bottom: 1.5rem;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
-                    <h3 style="margin: 0;"><i class="fa-solid fa-map-location-dot" style="color: #10b981;"></i> Mapa de Cidadãos por Localidade</h3>
-                    <span id="totalCidadaosMapa" style="background: rgba(16, 185, 129, 0.15); color: #10b981; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600;">0 Cidadãos</span>
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
+                    <h3 style="margin: 0;"><i class="fa-solid fa-map-location-dot" style="color: #10b981;"></i> Mapa de
+                        Cidadãos por Localidade</h3>
+                    <span id="totalCidadaosMapa"
+                        style="background: rgba(16, 185, 129, 0.15); color: #10b981; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600;">0
+                        Cidadãos</span>
                 </div>
-                <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;">Distribuição geográfica e número de pessoas cadastradas por rua na cidade.</p>
+                <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;">Distribuição geográfica e
+                    número de pessoas cadastradas por rua na cidade.</p>
                 <div id="userHeatmapAdminDiv" class="admin-user-map-large"></div>
             </div>
         </section>
@@ -237,7 +263,8 @@
 
         <!-- AGENDAMENTOS SECTION -->
         <section id="agendamentos" class="section">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
                 <h3><i class="fa-solid fa-calendar-check" style="color: var(--primary);"></i> Agendamentos</h3>
                 <div style="display: flex; gap: 0.5rem;">
                     <input type="text" id="searchAgendamentos" class="btn btn-outline"
@@ -250,14 +277,15 @@
 
         <!-- VIAGENS SECTION -->
         <section id="viagens" class="section">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
                 <div>
                     <h3><i class="fa-solid fa-bus" style="color: #2563eb;"></i> Marcações de Viagem</h3>
-                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.25rem;">Gerencie e confirme as solicitações de viagens da Garagem Municipal.</p>
+                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.25rem;">Gerencie e confirme as
+                        solicitações de viagens da Garagem Municipal.</p>
                 </div>
                 <div style="display: flex; gap: 0.5rem;">
-                    <input type="text" id="searchViagens" class="btn btn-outline"
-                        placeholder="Buscar viagem..."
+                    <input type="text" id="searchViagens" class="btn btn-outline" placeholder="Buscar viagem..."
                         onkeyup="filterTable('viagensTableContainer', this.value)" style="min-width: 200px;">
                 </div>
             </div>
@@ -343,9 +371,13 @@
         <!-- TODAS AS PESSOAS SECTION (Unificada) -->
         <section id="usuarios-todos" class="section">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-                <h3 style="display: flex; align-items: center; gap: 10px;">Todas as Pessoas Cadastradas <span id="totalUsersCounter" class="badge badge-primary" style="font-size: 1rem; padding: 4px 10px; background: #3b82f6; color: white; border-radius: 8px;">0</span></h3>
+                <h3 style="display: flex; align-items: center; gap: 10px;">Todas as Pessoas Cadastradas <span
+                        id="totalUsersCounter" class="badge badge-primary"
+                        style="font-size: 1rem; padding: 4px 10px; background: #3b82f6; color: white; border-radius: 8px;">0</span>
+                </h3>
                 <div style="display: flex; gap: 0.5rem;" id="allUsersActions">
-                    <input type="text" id="searchTodosUsuarios" class="btn btn-outline" placeholder="Buscar por nome..." onkeyup="filterTable('allUsersTableContainer', this.value)" style="min-width: 250px;">
+                    <input type="text" id="searchTodosUsuarios" class="btn btn-outline" placeholder="Buscar por nome..."
+                        onkeyup="filterTable('allUsersTableContainer', this.value)" style="min-width: 250px;">
                     <!-- Actions for Admin -->
                 </div>
             </div>
@@ -356,10 +388,13 @@
 
         <!-- ADMINS SECTION (Only Admin Geral) -->
         <section id="admins" class="section">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
                 <h3 id="adminsSectionTitle">Sub-Administradores (Secretarias)</h3>
                 <div style="display: flex; gap: 0.5rem; align-items: center;">
-                    <input type="text" id="searchSubAdmins" class="btn btn-outline" placeholder="Buscar por nome, e-mail ou secretaria..." onkeyup="filterTable('adminsTableContainer', this.value)" style="min-width: 280px;">
+                    <input type="text" id="searchSubAdmins" class="btn btn-outline"
+                        placeholder="Buscar por nome, e-mail ou secretaria..."
+                        onkeyup="filterTable('adminsTableContainer', this.value)" style="min-width: 280px;">
                     <button class="btn btn-primary" id="btnNewAdminHeader" onclick="openModal('modalNewAdmin')">
                         <i class="fa-solid fa-plus"></i> Novo Sub-Admin
                     </button>
@@ -396,10 +431,13 @@
 
         <!-- PWA STATS SECTION -->
         <section id="pwa-stats" class="section">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
                 <div>
-                    <h3><i class="fa-solid fa-mobile-screen-button" style="color: #2563eb;"></i> Mural de Instalações do Aplicativo</h3>
-                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.25rem;">Relatório de cliques no botão "Instalar App" e acessos mobile no sistema.</p>
+                    <h3><i class="fa-solid fa-mobile-screen-button" style="color: #2563eb;"></i> Mural de Instalações do
+                        Aplicativo</h3>
+                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.25rem;">Relatório de cliques
+                        no botão "Instalar App" e acessos mobile no sistema.</p>
                 </div>
                 <div>
                     <button class="btn btn-primary" onclick="loadPWAStatsAdmin()">
@@ -409,7 +447,8 @@
             </div>
 
             <!-- Cards resumidos PWA -->
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.2rem; margin-bottom: 1.5rem;">
+            <div
+                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.2rem; margin-bottom: 1.5rem;">
                 <div class="stat-card" style="border-left: 4px solid #2563eb;">
                     <h4 style="color: var(--text-muted); font-size: 0.85rem;">Total de Instalações / Cliques</h4>
                     <h2 style="font-size: 2rem; color: #2563eb; margin: 0.5rem 0;" id="pwaTotalCount">0</h2>
@@ -429,7 +468,8 @@
 
             <div class="stat-card" style="padding: 0;">
                 <div style="padding: 1.2rem 1.5rem; border-bottom: 1px solid var(--border);">
-                    <h4 style="margin: 0; color: var(--text-primary);"><i class="fa-solid fa-list-ol"></i> Registros Recentes de Instalações</h4>
+                    <h4 style="margin: 0; color: var(--text-primary);"><i class="fa-solid fa-list-ol"></i> Registros
+                        Recentes de Instalações</h4>
                 </div>
                 <div class="table-responsive" id="pwaTableContainer">
                     <!-- Tabela via JS -->
@@ -461,44 +501,63 @@
 
         <!-- GESTÃO PANICO SECTION -->
         <section id="gestao-panico" class="section">
-            <h2 style="margin-bottom: 1.5rem;"><i class="fa-solid fa-triangle-exclamation"></i> Gestão do Botão de Pânico <span id="totalPanicoCounter" class="badge badge-primary" style="font-size: 1rem; padding: 4px 10px; background: #3b82f6; color: white; border-radius: 8px;">0</span></h2>
-            <div class="stat-card" style="margin-bottom: 1.5rem; background: var(--bg-color); border: 1px solid #ef4444; border-left: 5px solid #ef4444;">
+            <h2 style="margin-bottom: 1.5rem;"><i class="fa-solid fa-triangle-exclamation"></i> Gestão do Botão de
+                Pânico <span id="totalPanicoCounter" class="badge badge-primary"
+                    style="font-size: 1rem; padding: 4px 10px; background: #3b82f6; color: white; border-radius: 8px;">0</span>
+            </h2>
+            <div class="stat-card"
+                style="margin-bottom: 1.5rem; background: var(--bg-color); border: 1px solid #ef4444; border-left: 5px solid #ef4444;">
                 <p style="margin: 0; color: var(--text-primary);">
                     <i class="fa-solid fa-info-circle" style="color: #ef4444;"></i>
                     Gerencie os cidadãos que solicitaram acesso ao Botão do Pânico da Guarda Municipal.
                 </p>
             </div>
             <div class="stat-card" style="margin-bottom: 1.5rem; border: 1px solid var(--border);">
-                <h4 style="margin-bottom: 1rem; color: var(--primary);"><i class="fa-solid fa-user-plus"></i> Cadastrar Cidadão Diretamente</h4>
-                <form id="formAddPanicoUser" style="display: flex; flex-direction: column; gap: 1rem;" onsubmit="event.preventDefault(); addPanicoUser();">
+                <h4 style="margin-bottom: 1rem; color: var(--primary);"><i class="fa-solid fa-user-plus"></i> Cadastrar
+                    Cidadão Diretamente</h4>
+                <form id="formAddPanicoUser" style="display: flex; flex-direction: column; gap: 1rem;"
+                    onsubmit="event.preventDefault(); addPanicoUser();">
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
                         <div>
-                            <label style="font-size: 0.85rem; font-weight: 600; margin-bottom: 0.5rem; display: block;">Nome Completo</label>
-                            <input type="text" id="addPanicoNome" class="btn btn-outline" style="width: 100%; text-align: left;" placeholder="Nome do Cidadão" required>
+                            <label
+                                style="font-size: 0.85rem; font-weight: 600; margin-bottom: 0.5rem; display: block;">Nome
+                                Completo</label>
+                            <input type="text" id="addPanicoNome" class="btn btn-outline"
+                                style="width: 100%; text-align: left;" placeholder="Nome do Cidadão" required>
                         </div>
                         <div>
-                            <label style="font-size: 0.85rem; font-weight: 600; margin-bottom: 0.5rem; display: block;">CPF</label>
-                            <input type="text" id="addPanicoCPF" class="btn btn-outline" style="width: 100%; text-align: left;" placeholder="Ex: 000.000.000-00" required>
+                            <label
+                                style="font-size: 0.85rem; font-weight: 600; margin-bottom: 0.5rem; display: block;">CPF</label>
+                            <input type="text" id="addPanicoCPF" class="btn btn-outline"
+                                style="width: 100%; text-align: left;" placeholder="Ex: 000.000.000-00" required>
                         </div>
                         <div>
-                            <label style="font-size: 0.85rem; font-weight: 600; margin-bottom: 0.5rem; display: block;">Telefone</label>
-                            <input type="text" id="addPanicoTelefone" class="btn btn-outline" style="width: 100%; text-align: left;" placeholder="(82) 99999-9999" required>
+                            <label
+                                style="font-size: 0.85rem; font-weight: 600; margin-bottom: 0.5rem; display: block;">Telefone</label>
+                            <input type="text" id="addPanicoTelefone" class="btn btn-outline"
+                                style="width: 100%; text-align: left;" placeholder="(82) 99999-9999" required>
                         </div>
                         <div style="grid-column: 1 / -1;">
-                            <label style="font-size: 0.85rem; font-weight: 600; margin-bottom: 0.5rem; display: block;">Endereço Completo</label>
-                            <input type="text" id="addPanicoEndereco" class="btn btn-outline" style="width: 100%; text-align: left;" placeholder="Rua, Número, Bairro" required>
+                            <label
+                                style="font-size: 0.85rem; font-weight: 600; margin-bottom: 0.5rem; display: block;">Endereço
+                                Completo</label>
+                            <input type="text" id="addPanicoEndereco" class="btn btn-outline"
+                                style="width: 100%; text-align: left;" placeholder="Rua, Número, Bairro" required>
                         </div>
                     </div>
                     <div style="text-align: right;">
-                        <button type="submit" class="btn btn-primary" style="background: #10b981; border-color: #10b981;"><i class="fa-solid fa-plus"></i> Cadastrar no Botão de Pânico</button>
+                        <button type="submit" class="btn btn-primary"
+                            style="background: #10b981; border-color: #10b981;"><i class="fa-solid fa-plus"></i>
+                            Cadastrar no Botão de Pânico</button>
                     </div>
                 </form>
             </div>
-            
+
             <div class="stat-card" style="padding: 0;">
                 <div style="padding: 1.5rem; border-bottom: 1px solid var(--border);">
                     <div style="display: flex; gap: 1rem; align-items: center;">
-                        <button class="btn btn-primary" onclick="loadPanicoRequests()"><i class="fa-solid fa-rotate-right"></i> Atualizar Lista</button>
+                        <button class="btn btn-primary" onclick="loadPanicoRequests()"><i
+                                class="fa-solid fa-rotate-right"></i> Atualizar Lista</button>
                     </div>
                 </div>
                 <div class="table-responsive">
@@ -512,42 +571,51 @@
                             </tr>
                         </thead>
                         <tbody id="panicoRequestsBody">
-                            </tbody>
-                        </table>
-                    </div>
+                        </tbody>
+                    </table>
                 </div>
+            </div>
 
-                <div class="stat-card" style="margin-top: 2rem; border: 1px solid var(--border); padding: 0;">
-                    <div style="padding: 1.5rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-                        <h4 style="margin: 0; color: #ef4444;"><i class="fa-solid fa-bell"></i> Histórico de Alertas de Socorro</h4>
-                        <div style="display: flex; gap: 10px;">
-                            <button class="btn btn-outline" onclick="imprimirRelatorioPanico()" style="border-color: #ef4444; color: #ef4444;"><i class="fa-solid fa-print"></i> Imprimir Relatório</button>
-                            <button class="btn btn-outline" onclick="loadPanicoAlerts()"><i class="fa-solid fa-rotate-right"></i> Atualizar Alertas</button>
-                        </div>
-                    </div>
-                    <div class="table-responsive">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>Cidadão / Contato</th>
-                                    <th>Data e Hora</th>
-                                    <th>Endereço</th>
-                                    <th>Ponto de Referência</th>
-                                </tr>
-                            </thead>
-                            <tbody id="panicoAlertsBody">
-                            </tbody>
-                        </table>
+            <div class="stat-card" style="margin-top: 2rem; border: 1px solid var(--border); padding: 0;">
+                <div
+                    style="padding: 1.5rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                    <h4 style="margin: 0; color: #ef4444;"><i class="fa-solid fa-bell"></i> Histórico de Alertas de
+                        Socorro</h4>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-outline" onclick="imprimirRelatorioPanico()"
+                            style="border-color: #ef4444; color: #ef4444;"><i class="fa-solid fa-print"></i> Imprimir
+                            Relatório</button>
+                        <button class="btn btn-outline" onclick="loadPanicoAlerts()"><i
+                                class="fa-solid fa-rotate-right"></i> Atualizar Alertas</button>
                     </div>
                 </div>
-            </section>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Cidadão / Contato</th>
+                                <th>Data e Hora</th>
+                                <th>Endereço</th>
+                                <th>Ponto de Referência</th>
+                            </tr>
+                        </thead>
+                        <tbody id="panicoAlertsBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
 
         <!-- PASSWORD RESETS SECTION -->
         <section id="password-resets" class="section">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
                 <div>
-                    <h3><i class="fa-solid fa-key" style="color: #10b981;"></i> Histórico de Senhas Solicitadas <span id="totalResetsCounter" class="badge badge-primary" style="font-size: 1rem; padding: 4px 10px; background: #3b82f6; color: white; border-radius: 8px;">0</span></h3>
-                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.25rem;">Acompanhe em tempo real quem solicitou nova senha e se o SMS foi entregue com sucesso.</p>
+                    <h3><i class="fa-solid fa-key" style="color: #10b981;"></i> Histórico de Senhas Solicitadas <span
+                            id="totalResetsCounter" class="badge badge-primary"
+                            style="font-size: 1rem; padding: 4px 10px; background: #3b82f6; color: white; border-radius: 8px;">0</span>
+                    </h3>
+                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.25rem;">Acompanhe em tempo
+                        real quem solicitou nova senha e se o SMS foi entregue com sucesso.</p>
                 </div>
                 <button class="btn btn-outline" onclick="loadPasswordResets()" style="font-size: 0.85rem;">
                     <i class="fa-solid fa-rotate"></i> Atualizar
@@ -558,23 +626,31 @@
 
         <!-- SEGURANÇA & ATAQUES EM TEMPO REAL SECTION -->
         <section id="seguranca" class="section">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
                 <div>
                     <div style="display: flex; align-items: center; gap: 10px;">
-                        <h3 style="margin: 0; color: #ef4444;"><i class="fa-solid fa-shield-halved"></i> Monitor de Segurança & Ataques</h3>
-                        <span id="securityLiveBadge" style="background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
-                            <span style="width: 8px; height: 8px; background: #ef4444; border-radius: 50%; display: inline-block; box-shadow: 0 0 8px #ef4444; animation: pulse 1.5s infinite;"></span> AO VIVO
+                        <h3 style="margin: 0; color: #ef4444;"><i class="fa-solid fa-shield-halved"></i> Monitor de
+                            Segurança & Ataques</h3>
+                        <span id="securityLiveBadge"
+                            style="background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+                            <span
+                                style="width: 8px; height: 8px; background: #ef4444; border-radius: 50%; display: inline-block; box-shadow: 0 0 8px #ef4444; animation: pulse 1.5s infinite;"></span>
+                            AO VIVO
                         </span>
                     </div>
                     <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.25rem;">
-                        Monitoramento contínuo de tentativas de invasão, ataques de força bruta, SQLi/XSS e IPs bloqueados.
+                        Monitoramento contínuo de tentativas de invasão, ataques de força bruta, SQLi/XSS e IPs
+                        bloqueados.
                     </p>
                 </div>
                 <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-                    <button class="btn btn-outline" id="btnToggleRealtime" onclick="toggleSecurityRealtime()" style="font-size: 0.85rem;">
+                    <button class="btn btn-outline" id="btnToggleRealtime" onclick="toggleSecurityRealtime()"
+                        style="font-size: 0.85rem;">
                         <i class="fa-solid fa-pause"></i> Pausar Tempo Real
                     </button>
-                    <button class="btn btn-primary" onclick="testarAlertaSegurancaSMS()" style="background: #ef4444; border-color: #ef4444; font-size: 0.85rem;">
+                    <button class="btn btn-primary" onclick="testarAlertaSegurancaSMS()"
+                        style="background: #ef4444; border-color: #ef4444; font-size: 0.85rem;">
                         <i class="fa-solid fa-bell"></i> Simular Invasão (Teste SMS)
                     </button>
                     <button class="btn btn-outline" onclick="loadSecurityDashboardData()" style="font-size: 0.85rem;">
@@ -584,10 +660,12 @@
             </div>
 
             <!-- CARDS DE MÉTRICAS DE SEGURANÇA -->
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.2rem; margin-bottom: 1.5rem;">
+            <div
+                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.2rem; margin-bottom: 1.5rem;">
                 <div class="stat-card" style="border-left: 4px solid #ef4444;">
                     <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <h4 style="color: var(--text-muted); font-size: 0.85rem; margin: 0;">Total de Ataques Bloqueados</h4>
+                        <h4 style="color: var(--text-muted); font-size: 0.85rem; margin: 0;">Total de Ataques Bloqueados
+                        </h4>
                         <i class="fa-solid fa-ban" style="color: #ef4444; font-size: 1.2rem;"></i>
                     </div>
                     <h2 style="font-size: 2.2rem; color: #ef4444; margin: 0.5rem 0;" id="secTotalBloqueios">0</h2>
@@ -605,7 +683,8 @@
 
                 <div class="stat-card" style="border-left: 4px solid #8b5cf6;">
                     <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <h4 style="color: var(--text-muted); font-size: 0.85rem; margin: 0;">Contas Bloqueadas (3 Erros)</h4>
+                        <h4 style="color: var(--text-muted); font-size: 0.85rem; margin: 0;">Contas Bloqueadas (3 Erros)
+                        </h4>
                         <i class="fa-solid fa-user-lock" style="color: #8b5cf6; font-size: 1.2rem;"></i>
                     </div>
                     <h2 style="font-size: 2.2rem; color: #8b5cf6; margin: 0.5rem 0;" id="secContasBloqueadas">0</h2>
@@ -617,8 +696,10 @@
                         <h4 style="color: var(--text-muted); font-size: 0.85rem; margin: 0;">Firewall de Aplicação</h4>
                         <i class="fa-solid fa-shield-check" style="color: #10b981; font-size: 1.2rem;"></i>
                     </div>
-                    <h2 style="font-size: 1.6rem; color: #10b981; margin: 0.8rem 0; font-weight: 700;" id="secStatusFirewall">ATIVO 🟢</h2>
-                    <div style="font-size: 0.75rem; color: #10b981; font-weight: 600;" id="secUltimaVerificacao">Atualizando...</div>
+                    <h2 style="font-size: 1.6rem; color: #10b981; margin: 0.8rem 0; font-weight: 700;"
+                        id="secStatusFirewall">ATIVO 🟢</h2>
+                    <div style="font-size: 0.75rem; color: #10b981; font-weight: 600;" id="secUltimaVerificacao">
+                        Atualizando...</div>
                 </div>
             </div>
 
@@ -649,35 +730,47 @@
 
             <!-- MAPA DE CALOR GEOGRÁFICO DE ATAQUES & IPs -->
             <div class="stat-card" style="margin-bottom: 1.5rem;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem; flex-wrap: wrap; gap: 0.5rem;">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem; flex-wrap: wrap; gap: 0.5rem;">
                     <div>
                         <h4 style="margin: 0; color: #ef4444; display: flex; align-items: center; gap: 8px;">
-                            <i class="fa-solid fa-earth-americas"></i> Mapa de Calor Geográfico de Ataques (Latitude / Longitude)
+                            <i class="fa-solid fa-earth-americas"></i> Mapa de Calor Geográfico de Ataques (Latitude /
+                            Longitude)
                         </h4>
                         <p style="color: var(--text-muted); font-size: 0.85rem; margin: 0.25rem 0 0 0;">
-                            Origem geoespacial das tentativas de invasão, ataques de força bruta e tráfego malicioso interceptado em tempo real.
+                            Origem geoespacial das tentativas de invasão, ataques de força bruta e tráfego malicioso
+                            interceptado em tempo real.
                         </p>
                     </div>
                     <div style="display: flex; gap: 0.5rem; align-items: center;">
-                        <span id="secMapPointsCount" style="background: rgba(239, 68, 68, 0.15); color: #ef4444; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700;">
+                        <span id="secMapPointsCount"
+                            style="background: rgba(239, 68, 68, 0.15); color: #ef4444; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700;">
                             0 Focos de Ataque
                         </span>
-                        <button class="btn btn-sm btn-outline" onclick="centerSecurityAttackMap()" title="Centralizar Mapa" style="padding: 4px 8px; font-size: 0.75rem;">
+                        <button class="btn btn-sm btn-outline" onclick="centerSecurityAttackMap()"
+                            title="Centralizar Mapa" style="padding: 4px 8px; font-size: 0.75rem;">
                             <i class="fa-solid fa-crosshairs"></i> Centralizar
                         </button>
                     </div>
                 </div>
-                <div id="securityAttackHeatmap" style="height: 440px; width: 100%; border-radius: 12px; border: 1px solid var(--border); z-index: 1;"></div>
+                <div id="securityAttackHeatmap"
+                    style="height: 440px; width: 100%; border-radius: 12px; border: 1px solid var(--border); z-index: 1;">
+                </div>
             </div>
 
             <!-- TABELA DE LOGS DE ATAQUES & IPs -->
             <div class="stat-card" style="padding: 0;">
-                <div style="padding: 1.2rem 1.5rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                <div
+                    style="padding: 1.2rem 1.5rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
                     <h4 style="margin: 0; color: var(--text-primary); display: flex; align-items: center; gap: 8px;">
-                        <i class="fa-solid fa-list-check" style="color: #ef4444;"></i> Histórico de Tentativas de Invasão & IPs
+                        <i class="fa-solid fa-list-check" style="color: #ef4444;"></i> Histórico de Tentativas de
+                        Invasão & IPs
                     </h4>
                     <div style="display: flex; gap: 0.5rem; align-items: center;">
-                        <input type="text" id="searchSecurityLogs" class="btn btn-outline" placeholder="Filtrar por IP ou tipo de ataque..." onkeyup="filterTable('securityLogsTableBody', this.value)" style="min-width: 250px; font-size: 0.85rem;">
+                        <input type="text" id="searchSecurityLogs" class="btn btn-outline"
+                            placeholder="Filtrar por IP ou tipo de ataque..."
+                            onkeyup="filterTable('securityLogsTableBody', this.value)"
+                            style="min-width: 250px; font-size: 0.85rem;">
                     </div>
                 </div>
                 <div class="table-responsive">
@@ -694,7 +787,10 @@
                             </tr>
                         </thead>
                         <tbody id="securityLogsTableBody">
-                            <tr><td colspan="7" style="text-align: center; padding: 2rem;">Carregando logs de segurança...</td></tr>
+                            <tr>
+                                <td colspan="7" style="text-align: center; padding: 2rem;">Carregando logs de
+                                    segurança...</td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>
@@ -703,43 +799,55 @@
 
         <!-- BACKUPS & SEGURANÇA DO BANCO DE DADOS SECTION -->
         <section id="backups" class="section">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
                 <div>
                     <div style="display: flex; align-items: center; gap: 10px;">
-                        <h3 style="margin: 0; color: #10b981;"><i class="fa-solid fa-database"></i> Relatório Semanal & Backups do Banco</h3>
-                        <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+                        <h3 style="margin: 0; color: #10b981;"><i class="fa-solid fa-database"></i> Relatório Semanal &
+                            Backups do Banco</h3>
+                        <span class="badge"
+                            style="background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
                             <i class="fa-solid fa-clock"></i> SEMANAL AUTOMÁTICO (DOM 03:00)
                         </span>
                     </div>
                     <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.25rem;">
-                        Cópias semanais automatizadas com notificação por SMS para o Administrador Geral e histórico para download seguro.
+                        Cópias semanais automatizadas com notificação por SMS para o Administrador Geral e histórico
+                        para download seguro.
                     </p>
                 </div>
                 <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-                    <button class="btn btn-primary" onclick="executarBackupManual()" id="btnExecutarBackup" style="background: #10b981; border-color: #10b981; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px;">
+                    <button class="btn btn-primary" onclick="executarBackupManual()" id="btnExecutarBackup"
+                        style="background: #10b981; border-color: #10b981; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px;">
                         <i class="fa-solid fa-bolt"></i> Realizar Backup Agora
                     </button>
-                    <button class="btn btn-outline" onclick="gerarRelatorioFrontendPDF()" id="btnRelatorioFrontend" style="font-size: 0.85rem; border-color: #8b5cf6; color: #8b5cf6; display: inline-flex; align-items: center; gap: 6px; font-weight: 600;">
+                    <button class="btn btn-outline" onclick="gerarRelatorioFrontendPDF()" id="btnRelatorioFrontend"
+                        style="font-size: 0.85rem; border-color: #8b5cf6; color: #8b5cf6; display: inline-flex; align-items: center; gap: 6px; font-weight: 600;">
                         <i class="fa-solid fa-desktop"></i> Relatório do Frontend
                     </button>
-                    <button class="btn btn-outline" onclick="imprimirRelatorioGeralBackupsPDF()" style="font-size: 0.85rem; border-color: #3b82f6; color: #3b82f6; display: inline-flex; align-items: center; gap: 6px;">
+                    <button class="btn btn-outline" onclick="imprimirRelatorioGeralBackupsPDF()"
+                        style="font-size: 0.85rem; border-color: #3b82f6; color: #3b82f6; display: inline-flex; align-items: center; gap: 6px;">
                         <i class="fa-solid fa-file-pdf"></i> Gerar Relatório PDF
                     </button>
-                    <button class="btn btn-outline" onclick="loadBackupsData()" style="font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px;">
+                    <button class="btn btn-outline" onclick="loadBackupsData()"
+                        style="font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px;">
                         <i class="fa-solid fa-rotate"></i> Atualizar Relatório
                     </button>
                 </div>
             </div>
 
             <!-- CARDS DE MÉTRICAS DE BACKUP -->
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.2rem; margin-bottom: 1.5rem;">
+            <div
+                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.2rem; margin-bottom: 1.5rem;">
                 <div class="stat-card" style="border-left: 4px solid #10b981;">
                     <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <h4 style="color: var(--text-muted); font-size: 0.85rem; margin: 0;">Último Backup Realizado</h4>
+                        <h4 style="color: var(--text-muted); font-size: 0.85rem; margin: 0;">Último Backup Realizado
+                        </h4>
                         <i class="fa-solid fa-circle-check" style="color: #10b981; font-size: 1.2rem;"></i>
                     </div>
-                    <h3 style="font-size: 1.15rem; color: #10b981; margin: 0.5rem 0;" id="backupUltimaData">Carregando...</h3>
-                    <div style="font-size: 0.75rem; color: var(--text-muted);" id="backupUltimoStatus">Status: Verificando</div>
+                    <h3 style="font-size: 1.15rem; color: #10b981; margin: 0.5rem 0;" id="backupUltimaData">
+                        Carregando...</h3>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);" id="backupUltimoStatus">Status:
+                        Verificando</div>
                 </div>
 
                 <div class="stat-card" style="border-left: 4px solid #3b82f6;">
@@ -757,7 +865,8 @@
                         <i class="fa-solid fa-comment-sms" style="color: #8b5cf6; font-size: 1.2rem;"></i>
                     </div>
                     <h3 style="font-size: 1.1rem; color: #8b5cf6; margin: 0.5rem 0;" id="backupSmsStatus">Ativo</h3>
-                    <div style="font-size: 0.75rem; color: var(--text-muted);">Enviado semanalmente ao Administrador Geral</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">Enviado semanalmente ao Administrador
+                        Geral</div>
                 </div>
 
                 <div class="stat-card" style="border-left: 4px solid #f59e0b;">
@@ -772,12 +881,17 @@
 
             <!-- TABELA DO RELATÓRIO DIÁRIO DE BACKUPS -->
             <div class="stat-card" style="padding: 0;">
-                <div style="padding: 1.2rem 1.5rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                <div
+                    style="padding: 1.2rem 1.5rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
                     <h4 style="margin: 0; color: var(--text-primary); display: flex; align-items: center; gap: 8px;">
-                        <i class="fa-solid fa-list-check" style="color: #10b981;"></i> Histórico Diário de Cópias de Segurança
+                        <i class="fa-solid fa-list-check" style="color: #10b981;"></i> Histórico Diário de Cópias de
+                        Segurança
                     </h4>
                     <div style="display: flex; gap: 0.5rem; align-items: center;">
-                        <input type="text" id="searchBackups" class="btn btn-outline" placeholder="Filtrar por data, tipo ou arquivo..." onkeyup="filterTable('backupsTableBody', this.value)" style="min-width: 250px; font-size: 0.85rem;">
+                        <input type="text" id="searchBackups" class="btn btn-outline"
+                            placeholder="Filtrar por data, tipo ou arquivo..."
+                            onkeyup="filterTable('backupsTableBody', this.value)"
+                            style="min-width: 250px; font-size: 0.85rem;">
                     </div>
                 </div>
                 <div class="table-responsive">
@@ -795,7 +909,10 @@
                             </tr>
                         </thead>
                         <tbody id="backupsTableBody">
-                            <tr><td colspan="8" style="text-align: center; padding: 2rem;">Carregando relatório diário de backups...</td></tr>
+                            <tr>
+                                <td colspan="8" style="text-align: center; padding: 2rem;">Carregando relatório diário
+                                    de backups...</td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>
@@ -920,7 +1037,8 @@
     <!-- MODAL RESPONSE/STATUS -->
     <div id="modalResponse"
         style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:2000; align-items:center; justify-content:center; overflow-y:auto;">
-        <div id="modalResponseCard" class="stat-card" style="width: 100%; max-width: 600px; padding: 2rem; transition: max-width 0.3s ease;">
+        <div id="modalResponseCard" class="stat-card"
+            style="width: 100%; max-width: 600px; padding: 2rem; transition: max-width 0.3s ease;">
             <h3 id="modalResponseTitle">Responder Ocorrência</h3>
             <p id="modalResponseSubtitle" style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">
             </p>
@@ -946,9 +1064,12 @@
             </div>
 
             <!-- FICHA POLICIAL CONTAINER (Oculto por padrão, ativado via JS para GCM) -->
-            <div id="fichaPolicialContainer" style="display: none; border: 1px solid var(--border); border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem; background: var(--bg-body);">
-                <h4 style="margin-top: 0; color: #1e3a8a; border-bottom: 2px solid #1e3a8a; padding-bottom: 0.5rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px;">
-                    <img src="./images/logo-gcm.png" alt="Logo GCM" style="height: 50px;" onerror="this.style.display='none'">
+            <div id="fichaPolicialContainer"
+                style="display: none; border: 1px solid var(--border); border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem; background: var(--bg-body);">
+                <h4
+                    style="margin-top: 0; color: #1e3a8a; border-bottom: 2px solid #1e3a8a; padding-bottom: 0.5rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px;">
+                    <img src="./images/logo-gcm.png" alt="Logo GCM" style="height: 50px;"
+                        onerror="this.style.display='none'">
                     <span><i class="fa-solid fa-shield-halved"></i> Ficha de Ocorrência Policial (GCM)</span>
                 </h4>
 
@@ -958,15 +1079,18 @@
                     <div class="grid-ficha-3">
                         <div>
                             <label style="font-size: 0.8rem;">Data do Fato:</label>
-                            <input type="date" id="fp_data_fato" class="btn btn-outline" style="width: 100%; padding: 6px;">
+                            <input type="date" id="fp_data_fato" class="btn btn-outline"
+                                style="width: 100%; padding: 6px;">
                         </div>
                         <div>
                             <label style="font-size: 0.8rem;">Hora do Fato:</label>
-                            <input type="time" id="fp_hora_fato" class="btn btn-outline" style="width: 100%; padding: 6px;">
+                            <input type="time" id="fp_hora_fato" class="btn btn-outline"
+                                style="width: 100%; padding: 6px;">
                         </div>
                         <div>
                             <label style="font-size: 0.8rem;">Hora do Registro:</label>
-                            <input type="time" id="fp_hora_registro" class="btn btn-outline" style="width: 100%; padding: 6px;">
+                            <input type="time" id="fp_hora_registro" class="btn btn-outline"
+                                style="width: 100%; padding: 6px;">
                         </div>
                     </div>
                 </div>
@@ -978,97 +1102,126 @@
                         <label><input type="radio" name="fp_tipo_ocorrencia" value="Furto"> Furto</label>
                         <label><input type="radio" name="fp_tipo_ocorrencia" value="Roubo"> Roubo</label>
                         <label><input type="radio" name="fp_tipo_ocorrencia" value="Ameaça"> Ameaça</label>
-                        <label><input type="radio" name="fp_tipo_ocorrencia" value="Lesão Corporal"> Lesão Corporal</label>
-                        <label><input type="radio" name="fp_tipo_ocorrencia" value="Dano ao Patrimônio"> Dano ao Patrimônio</label>
-                        <label><input type="radio" name="fp_tipo_ocorrencia" value="Perturbação do Sossego"> Perturbação do Sossego</label>
+                        <label><input type="radio" name="fp_tipo_ocorrencia" value="Lesão Corporal"> Lesão
+                            Corporal</label>
+                        <label><input type="radio" name="fp_tipo_ocorrencia" value="Dano ao Patrimônio"> Dano ao
+                            Patrimônio</label>
+                        <label><input type="radio" name="fp_tipo_ocorrencia" value="Perturbação do Sossego"> Perturbação
+                            do Sossego</label>
                         <label><input type="radio" name="fp_tipo_ocorrencia" value="Desordem"> Desordem</label>
-                        <label><input type="radio" name="fp_tipo_ocorrencia" value="Apoio a Outro Órgão"> Apoio a Outro Órgão</label>
+                        <label><input type="radio" name="fp_tipo_ocorrencia" value="Apoio a Outro Órgão"> Apoio a Outro
+                            Órgão</label>
                         <label><input type="radio" name="fp_tipo_ocorrencia" value="Outro"> Outro</label>
                     </div>
-                    <input type="text" id="fp_tipo_ocorrencia_outro" placeholder="Especifique caso Outro..." class="btn btn-outline" style="width: 100%; padding: 6px; margin-top: 5px;">
+                    <input type="text" id="fp_tipo_ocorrencia_outro" placeholder="Especifique caso Outro..."
+                        class="btn btn-outline" style="width: 100%; padding: 6px; margin-top: 5px;">
                 </div>
 
                 <!-- 3. DADOS DA VÍTIMA -->
                 <div style="margin-bottom: 1.5rem;">
                     <h5 style="margin-bottom: 0.5rem; font-size: 0.9rem;">3. DADOS DA VÍTIMA (SE HOUVER)</h5>
                     <div class="grid-ficha-3" style="margin-bottom: 5px;">
-                        <input type="text" id="fp_vitima_nome" placeholder="Nome da Vítima" class="btn btn-outline" style="width: 100%; padding: 6px;">
-                        <input type="text" id="fp_vitima_cpf_rg" placeholder="CPF/RG" class="btn btn-outline" style="width: 100%; padding: 6px;">
-                        <input type="date" id="fp_vitima_data_nascimento" title="Data Nascimento" class="btn btn-outline" style="width: 100%; padding: 6px;">
+                        <input type="text" id="fp_vitima_nome" placeholder="Nome da Vítima" class="btn btn-outline"
+                            style="width: 100%; padding: 6px;">
+                        <input type="text" id="fp_vitima_cpf_rg" placeholder="CPF/RG" class="btn btn-outline"
+                            style="width: 100%; padding: 6px;">
+                        <input type="date" id="fp_vitima_data_nascimento" title="Data Nascimento"
+                            class="btn btn-outline" style="width: 100%; padding: 6px;">
                     </div>
                     <div class="grid-ficha-2">
-                        <input type="text" id="fp_vitima_endereco" placeholder="Endereço Completo" class="btn btn-outline" style="width: 100%; padding: 6px;">
-                        <input type="text" id="fp_vitima_telefone" placeholder="Telefone" class="btn btn-outline" style="width: 100%; padding: 6px;">
+                        <input type="text" id="fp_vitima_endereco" placeholder="Endereço Completo"
+                            class="btn btn-outline" style="width: 100%; padding: 6px;">
+                        <input type="text" id="fp_vitima_telefone" placeholder="Telefone" class="btn btn-outline"
+                            style="width: 100%; padding: 6px;">
                     </div>
                 </div>
 
                 <!-- 4. DADOS DO ENVOLVIDO/SUSPEITO -->
                 <div style="margin-bottom: 1.5rem;">
-                    <h5 style="margin-bottom: 0.5rem; font-size: 0.9rem;">4. DADOS DO ENVOLVIDO / SUSPEITO (SE HOUVER)</h5>
+                    <h5 style="margin-bottom: 0.5rem; font-size: 0.9rem;">4. DADOS DO ENVOLVIDO / SUSPEITO (SE HOUVER)
+                    </h5>
                     <div class="grid-ficha-3" style="margin-bottom: 5px;">
-                        <input type="text" id="fp_suspeito_nome" placeholder="Nome do Suspeito" class="btn btn-outline" style="width: 100%; padding: 6px;">
-                        <input type="text" id="fp_suspeito_apelido" placeholder="Apelido" class="btn btn-outline" style="width: 100%; padding: 6px;">
-                        <input type="text" id="fp_suspeito_cpf_rg" placeholder="CPF/RG" class="btn btn-outline" style="width: 100%; padding: 6px;">
+                        <input type="text" id="fp_suspeito_nome" placeholder="Nome do Suspeito" class="btn btn-outline"
+                            style="width: 100%; padding: 6px;">
+                        <input type="text" id="fp_suspeito_apelido" placeholder="Apelido" class="btn btn-outline"
+                            style="width: 100%; padding: 6px;">
+                        <input type="text" id="fp_suspeito_cpf_rg" placeholder="CPF/RG" class="btn btn-outline"
+                            style="width: 100%; padding: 6px;">
                     </div>
                     <div class="grid-ficha-2" style="margin-bottom: 5px;">
-                        <input type="date" id="fp_suspeito_data_nascimento" title="Data Nascimento" class="btn btn-outline" style="width: 100%; padding: 6px;">
-                        <input type="text" id="fp_suspeito_endereco" placeholder="Endereço" class="btn btn-outline" style="width: 100%; padding: 6px;">
+                        <input type="date" id="fp_suspeito_data_nascimento" title="Data Nascimento"
+                            class="btn btn-outline" style="width: 100%; padding: 6px;">
+                        <input type="text" id="fp_suspeito_endereco" placeholder="Endereço" class="btn btn-outline"
+                            style="width: 100%; padding: 6px;">
                     </div>
-                    <textarea id="fp_suspeito_caracteristicas" placeholder="Características Físicas" class="btn btn-outline" style="width: 100%; padding: 6px; height: 60px; font-family: inherit;"></textarea>
+                    <textarea id="fp_suspeito_caracteristicas" placeholder="Características Físicas"
+                        class="btn btn-outline"
+                        style="width: 100%; padding: 6px; height: 60px; font-family: inherit;"></textarea>
                 </div>
 
                 <!-- 5 e 7. DETALHES -->
                 <div style="margin-bottom: 1.5rem;">
                     <h5 style="margin-bottom: 0.5rem; font-size: 0.9rem;">5. OBJETOS / BENS ENVOLVIDOS</h5>
-                    <textarea id="fp_objetos_envolvidos" class="btn btn-outline" style="width: 100%; padding: 6px; height: 60px; font-family: inherit;"></textarea>
+                    <textarea id="fp_objetos_envolvidos" class="btn btn-outline"
+                        style="width: 100%; padding: 6px; height: 60px; font-family: inherit;"></textarea>
                 </div>
-                
+
                 <div style="margin-bottom: 1.5rem;">
                     <h5 style="margin-bottom: 0.5rem; font-size: 0.9rem;">7. DESCRIÇÃO DETALHADA DA OCORRÊNCIA</h5>
-                    <textarea id="fp_descricao_detalhada" class="btn btn-outline" style="width: 100%; padding: 6px; height: 80px; font-family: inherit;"></textarea>
+                    <textarea id="fp_descricao_detalhada" class="btn btn-outline"
+                        style="width: 100%; padding: 6px; height: 80px; font-family: inherit;"></textarea>
                 </div>
 
                 <!-- 8 e 9. FORÇA E ALGEMAS -->
                 <div class="grid-ficha-2" style="margin-bottom: 1.5rem;">
                     <div>
                         <h5 style="margin-bottom: 0.5rem; font-size: 0.9rem;">8. USO DE ALGEMAS</h5>
-                        <select id="fp_uso_algemas" class="btn btn-outline" style="width: 100%; padding: 6px; margin-bottom: 5px;">
+                        <select id="fp_uso_algemas" class="btn btn-outline"
+                            style="width: 100%; padding: 6px; margin-bottom: 5px;">
                             <option value="">Selecione...</option>
                             <option value="Não houve">Não houve</option>
                             <option value="Houve">Houve</option>
                         </select>
-                        <input type="text" id="fp_uso_algemas_justificativa" placeholder="Justificativa (SV 11 STF)" class="btn btn-outline" style="width: 100%; padding: 6px;">
+                        <input type="text" id="fp_uso_algemas_justificativa" placeholder="Justificativa (SV 11 STF)"
+                            class="btn btn-outline" style="width: 100%; padding: 6px;">
                     </div>
                     <div>
                         <h5 style="margin-bottom: 0.5rem; font-size: 0.9rem;">9. EMPREGO DA FORÇA</h5>
-                        <select id="fp_emprego_forca" class="btn btn-outline" style="width: 100%; padding: 6px; margin-bottom: 5px;">
+                        <select id="fp_emprego_forca" class="btn btn-outline"
+                            style="width: 100%; padding: 6px; margin-bottom: 5px;">
                             <option value="">Selecione...</option>
                             <option value="Não houve">Não houve</option>
                             <option value="Houve">Houve</option>
                         </select>
-                        <select id="fp_emprego_forca_tipo" class="btn btn-outline" style="width: 100%; padding: 6px; margin-bottom: 5px;">
+                        <select id="fp_emprego_forca_tipo" class="btn btn-outline"
+                            style="width: 100%; padding: 6px; margin-bottom: 5px;">
                             <option value="">Tipo...</option>
                             <option value="Contenção Física">Contenção Física</option>
                             <option value="IMPO">IMPO</option>
                             <option value="Outro">Outro</option>
                         </select>
-                        <input type="text" id="fp_emprego_forca_justificativa" placeholder="Justificativa" class="btn btn-outline" style="width: 100%; padding: 6px;">
+                        <input type="text" id="fp_emprego_forca_justificativa" placeholder="Justificativa"
+                            class="btn btn-outline" style="width: 100%; padding: 6px;">
                     </div>
                 </div>
 
                 <!-- 10. PROVIDÊNCIAS -->
                 <div style="margin-bottom: 1.5rem;">
                     <h5 style="margin-bottom: 0.5rem; font-size: 0.9rem;">10. PROVIDÊNCIAS ADOTADAS PELA GCM</h5>
-                    <textarea id="fp_providencias_gcm" class="btn btn-outline" style="width: 100%; padding: 6px; height: 60px; font-family: inherit;"></textarea>
+                    <textarea id="fp_providencias_gcm" class="btn btn-outline"
+                        style="width: 100%; padding: 6px; height: 60px; font-family: inherit;"></textarea>
                 </div>
 
                 <!-- 11 e 12. AGENTES E ENCAMINHAMENTO -->
                 <div style="margin-bottom: 1.5rem;">
                     <h5 style="margin-bottom: 0.5rem; font-size: 0.9rem;">11. AGENTES ENVOLVIDOS DA GCM</h5>
-                    <textarea id="fp_agentes_envolvidos" placeholder="Nomes / Matrículas (Um por linha)" class="btn btn-outline" style="width: 100%; padding: 6px; height: 60px; font-family: inherit; margin-bottom: 5px;"></textarea>
-                    <input type="text" id="fp_viatura" placeholder="Viatura" class="btn btn-outline" style="width: 100%; padding: 6px;">
+                    <textarea id="fp_agentes_envolvidos" placeholder="Nomes / Matrículas (Um por linha)"
+                        class="btn btn-outline"
+                        style="width: 100%; padding: 6px; height: 60px; font-family: inherit; margin-bottom: 5px;"></textarea>
+                    <input type="text" id="fp_viatura" placeholder="Viatura" class="btn btn-outline"
+                        style="width: 100%; padding: 6px;">
                 </div>
-                
+
                 <div style="margin-bottom: 1.5rem;">
                     <h5 style="margin-bottom: 0.5rem; font-size: 0.9rem;">12. ENCAMINHAMENTO</h5>
                     <select id="fp_encaminhamento" class="btn btn-outline" style="width: 100%; padding: 6px;">
@@ -1085,15 +1238,198 @@
                 <div style="margin-bottom: 1.5rem;">
                     <h5 style="margin-bottom: 0.5rem; font-size: 0.9rem;">13. ASSINATURAS</h5>
                     <div class="grid-ficha-2">
-                        <input type="text" id="fp_agente_responsavel" placeholder="Nome do Agente Responsável" class="btn btn-outline" style="width: 100%; padding: 6px;">
-                        <input type="text" id="fp_comandante_geral" placeholder="Nome do Comandante Geral" class="btn btn-outline" style="width: 100%; padding: 6px;">
+                        <input type="text" id="fp_agente_responsavel" placeholder="Nome do Agente Responsável"
+                            class="btn btn-outline" style="width: 100%; padding: 6px;">
+                        <input type="text" id="fp_comandante_geral" placeholder="Nome do Comandante Geral"
+                            class="btn btn-outline" style="width: 100%; padding: 6px;">
+                    </div>
+                </div>
+            </div>
+
+            <!-- FICHA CONSELHO TUTELAR CONTAINER (Oculto por padrão, ativado via JS para Conselho Tutelar) -->
+            <div id="fichaConselhoTutelarContainer"
+                style="display: none; border: 1px solid #f472b6; border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem; background: var(--bg-body);">
+                <h4
+                    style="margin-top: 0; color: #be185d; border-bottom: 2px solid #be185d; padding-bottom: 0.5rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px;">
+                    <img src="./images/logo-prefeitura.png" alt="Logo Prefeitura" style="height: 50px;"
+                        onerror="this.style.display='none'">
+                    <span><i class="fa-solid fa-children"></i> Ficha de Atendimento - Conselho Tutelar (ECA)</span>
+                </h4>
+
+                <!-- 1. IDENTIFICAÇÃO DO ATENDIMENTO -->
+                <div style="margin-bottom: 1.5rem;">
+                    <h5 style="margin-bottom: 0.5rem; font-size: 0.9rem;">1. IDENTIFICAÇÃO DO ATENDIMENTO</h5>
+                    <div class="grid-ficha-3">
+                        <div>
+                            <label style="font-size: 0.8rem;">Data do Atendimento:</label>
+                            <input type="date" id="ct_data_atendimento" class="btn btn-outline"
+                                style="width: 100%; padding: 6px;">
+                        </div>
+                        <div>
+                            <label style="font-size: 0.8rem;">Hora do Atendimento:</label>
+                            <input type="time" id="ct_hora_atendimento" class="btn btn-outline"
+                                style="width: 100%; padding: 6px;">
+                        </div>
+                        <div>
+                            <label style="font-size: 0.8rem;">Origem da Denúncia:</label>
+                            <select id="ct_origem_denuncia" class="btn btn-outline" style="width: 100%; padding: 6px;">
+                                <option value="">Selecione...</option>
+                                <option value="Plataforma Digital">Plataforma Digital</option>
+                                <option value="Denúncia Anônima">Denúncia Anônima</option>
+                                <option value="Presencial">Presencial</option>
+                                <option value="Telefone / WhatsApp">Telefone / WhatsApp</option>
+                                <option value="Disque 100">Disque 100</option>
+                                <option value="Escola">Escola</option>
+                                <option value="Unidade de Saúde">Unidade de Saúde</option>
+                                <option value="Outro">Outro</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. TIPO DE VIOLAÇÃO / DENÚNCIA (ECA) -->
+                <div style="margin-bottom: 1.5rem;">
+                    <h5 style="margin-bottom: 0.5rem; font-size: 0.9rem;">2. TIPO DE VIOLAÇÃO / DENÚNCIA (ECA)</h5>
+                    <div class="grid-ficha-radio">
+                        <label><input type="radio" name="ct_tipo_violacao" value="Maus-tratos"> Maus-tratos</label>
+                        <label><input type="radio" name="ct_tipo_violacao" value="Negligência / Abandono"> Negligência /
+                            Abandono</label>
+                        <label><input type="radio" name="ct_tipo_violacao" value="Violência Física"> Violência
+                            Física</label>
+                        <label><input type="radio" name="ct_tipo_violacao" value="Violência Psicológica"> Violência
+                            Psicológica</label>
+                        <label><input type="radio" name="ct_tipo_violacao" value="Abuso / Exploração Sexual"> Abuso /
+                            Exploração Sexual</label>
+                        <label><input type="radio" name="ct_tipo_violacao" value="Trabalho Infantil"> Trabalho
+                            Infantil</label>
+                        <label><input type="radio" name="ct_tipo_violacao" value="Evasão Escolar"> Evasão
+                            Escolar</label>
+                        <label><input type="radio" name="ct_tipo_violacao" value="Situação de Risco"> Situação de
+                            Risco</label>
+                        <label><input type="radio" name="ct_tipo_violacao" value="Outro"> Outro</label>
+                    </div>
+                    <input type="text" id="ct_tipo_violacao_outro" placeholder="Especifique caso Outro..."
+                        class="btn btn-outline" style="width: 100%; padding: 6px; margin-top: 5px;">
+                </div>
+
+                <!-- 3. DADOS DA CRIANÇA / ADOLESCENTE -->
+                <div style="margin-bottom: 1.5rem;">
+                    <h5 style="margin-bottom: 0.5rem; font-size: 0.9rem;">3. DADOS DA CRIANÇA / ADOLESCENTE</h5>
+                    <div class="grid-ficha-2">
+                        <input type="text" id="ct_crianca_nome" placeholder="Nome Completo da Criança / Adolescente"
+                            class="btn btn-outline" style="width: 100%; padding: 6px;">
+                        <input type="text" id="ct_crianca_idade" placeholder="Idade (ex: 8 anos)"
+                            class="btn btn-outline" style="width: 100%; padding: 6px;">
+                        <div>
+                            <label style="font-size: 0.8rem;">Data de Nascimento:</label>
+                            <input type="date" id="ct_crianca_data_nascimento" class="btn btn-outline"
+                                style="width: 100%; padding: 6px;">
+                        </div>
+                        <div>
+                            <label style="font-size: 0.8rem;">Sexo:</label>
+                            <select id="ct_crianca_sexo" class="btn btn-outline" style="width: 100%; padding: 6px;">
+                                <option value="">Selecione...</option>
+                                <option value="Feminino">Feminino</option>
+                                <option value="Masculino">Masculino</option>
+                                <option value="Não informado">Não informado</option>
+                            </select>
+                        </div>
+                        <input type="text" id="ct_crianca_escola" placeholder="Escola / Série (se aplicável)"
+                            class="btn btn-outline" style="width: 100%; padding: 6px;">
+                        <input type="text" id="ct_crianca_endereco" placeholder="Endereço da Criança / Adolescente"
+                            class="btn btn-outline" style="width: 100%; padding: 6px;">
+                    </div>
+                </div>
+
+                <!-- 4. DADOS DOS PAIS / RESPONSÁVEL LEGAL -->
+                <div style="margin-bottom: 1.5rem;">
+                    <h5 style="margin-bottom: 0.5rem; font-size: 0.9rem;">4. DADOS DOS PAIS / RESPONSÁVEL LEGAL</h5>
+                    <div class="grid-ficha-2">
+                        <input type="text" id="ct_responsavel_nome" placeholder="Nome do Responsável"
+                            class="btn btn-outline" style="width: 100%; padding: 6px;">
+                        <input type="text" id="ct_responsavel_parentesco" placeholder="Parentesco (Mãe, Pai, Avó...)"
+                            class="btn btn-outline" style="width: 100%; padding: 6px;">
+                        <input type="text" id="ct_responsavel_cpf_rg" placeholder="CPF / RG" class="btn btn-outline"
+                            style="width: 100%; padding: 6px;">
+                        <input type="text" id="ct_responsavel_telefone" placeholder="Telefone / WhatsApp"
+                            class="btn btn-outline" style="width: 100%; padding: 6px;">
+                        <input type="text" id="ct_responsavel_endereco" placeholder="Endereço do Responsável"
+                            class="btn btn-outline" style="width: 100%; padding: 6px; grid-column: 1 / -1;">
+                    </div>
+                </div>
+
+                <!-- 5. DADOS DO SUPOSTO AGRESSOR / ENVOLVIDO -->
+                <div style="margin-bottom: 1.5rem;">
+                    <h5 style="margin-bottom: 0.5rem; font-size: 0.9rem;">5. DADOS DO SUPOSTO AGRESSOR / ENVOLVIDO (SE
+                        HOUVER)</h5>
+                    <div class="grid-ficha-2">
+                        <input type="text" id="ct_agressor_nome" placeholder="Nome do Suposto Agressor / Envolvido"
+                            class="btn btn-outline" style="width: 100%; padding: 6px;">
+                        <input type="text" id="ct_agressor_vinculo" placeholder="Vínculo com a Criança"
+                            class="btn btn-outline" style="width: 100%; padding: 6px;">
+                        <input type="text" id="ct_agressor_cpf_rg" placeholder="CPF / RG" class="btn btn-outline"
+                            style="width: 100%; padding: 6px;">
+                        <input type="text" id="ct_agressor_endereco" placeholder="Endereço / Localização"
+                            class="btn btn-outline" style="width: 100%; padding: 6px;">
+                    </div>
+                </div>
+
+                <!-- 6. RELATO DETALHADO DA SITUAÇÃO / VISITA -->
+                <div style="margin-bottom: 1.5rem;">
+                    <h5 style="margin-bottom: 0.5rem; font-size: 0.9rem;">6. RELATO DETALHADO DA SITUAÇÃO / VISITA
+                        DOMICILIAR</h5>
+                    <textarea id="ct_relato_situacao"
+                        placeholder="Descreva os fatos apurados, relato da visita domiciliar, condições observadas..."
+                        class="btn btn-outline"
+                        style="width: 100%; padding: 6px; height: 100px; font-family: inherit;"></textarea>
+                </div>
+
+                <!-- 7. MEDIDAS DE PROTEÇÃO APLICADAS -->
+                <div style="margin-bottom: 1.5rem;">
+                    <h5 style="margin-bottom: 0.5rem; font-size: 0.9rem;">7. MEDIDAS DE PROTEÇÃO APLICADAS (ART. 101 /
+                        129 ECA) E PROVIDÊNCIAS</h5>
+                    <textarea id="ct_medidas_aplicadas"
+                        placeholder="Advertência, requisição de serviços médicos/psicológicos, matrícula escolar, termo de responsabilidade, afastamento, etc..."
+                        class="btn btn-outline"
+                        style="width: 100%; padding: 6px; height: 80px; font-family: inherit;"></textarea>
+                </div>
+
+                <!-- 8. ENCAMINHAMENTO -->
+                <div style="margin-bottom: 1.5rem;">
+                    <h5 style="margin-bottom: 0.5rem; font-size: 0.9rem;">8. ENCAMINHAMENTO</h5>
+                    <select id="ct_encaminhamento" class="btn btn-outline" style="width: 100%; padding: 6px;">
+                        <option value="">Selecione...</option>
+                        <option value="CRAS / CREAS (Assistência Social)">CRAS / CREAS (Assistência Social)</option>
+                        <option value="Ministério Público">Ministério Público</option>
+                        <option value="Delegacia de Polícia">Delegacia de Polícia</option>
+                        <option value="Unidade de Saúde / Hospital">Unidade de Saúde / Hospital</option>
+                        <option value="Rede Escolar / Educação">Rede Escolar / Educação</option>
+                        <option value="Acolhimento Institucional">Acolhimento Institucional</option>
+                        <option value="Acompanhamento Familiar">Acompanhamento Familiar</option>
+                        <option value="Outro">Outro</option>
+                    </select>
+                </div>
+
+                <!-- 9. CONSELHEIROS E ASSINATURAS -->
+                <div style="margin-bottom: 1.5rem;">
+                    <h5 style="margin-bottom: 0.5rem; font-size: 0.9rem;">9. CONSELHEIROS E ASSINATURAS</h5>
+                    <textarea id="ct_conselheiros_apoio"
+                        placeholder="Conselheiros de Apoio / Equipe Envolvida (se houver)" class="btn btn-outline"
+                        style="width: 100%; padding: 6px; height: 55px; font-family: inherit; margin-bottom: 8px;"></textarea>
+                    <div class="grid-ficha-2">
+                        <input type="text" id="ct_conselheiro_responsavel"
+                            placeholder="Nome do Conselheiro Tutelar Responsável" class="btn btn-outline"
+                            style="width: 100%; padding: 6px;">
+                        <input type="text" id="ct_coordenacao_ct" placeholder="Coordenação do Conselho Tutelar"
+                            class="btn btn-outline" style="width: 100%; padding: 6px;">
                     </div>
                 </div>
             </div>
 
             <div style="display:flex; gap:1rem;">
                 <button class="btn btn-primary" id="btnConfirmResp" style="flex:1;">Enviar Resposta</button>
-                <button class="btn btn-outline" id="btnPrintFicha" style="flex:1; display:none; border-color: #1e3a8a; color: #1e3a8a;">Imprimir Ficha</button>
+                <button class="btn btn-outline" id="btnPrintFicha"
+                    style="flex:1; display:none; border-color: #1e3a8a; color: #1e3a8a;">Imprimir Ficha</button>
                 <button class="btn btn-outline" style="flex:1;" onclick="closeModal('modalResponse')">Cancelar</button>
             </div>
         </div>
@@ -1105,9 +1441,11 @@
         <div class="stat-card" style="width: 100%; max-width: 800px; padding: 2rem;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
                 <h3 style="margin: 0;"><i class="fa-solid fa-clock-rotate-left"></i> Histórico de Envios SMS</h3>
-                <button class="btn btn-outline" style="border: none;" onclick="closeModal('modalAvisoHistory')"><i class="fa-solid fa-xmark fa-xl"></i></button>
+                <button class="btn btn-outline" style="border: none;" onclick="closeModal('modalAvisoHistory')"><i
+                        class="fa-solid fa-xmark fa-xl"></i></button>
             </div>
-            <div style="max-height: 400px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 8px;">
+            <div
+                style="max-height: 400px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 8px;">
                 <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
                     <thead style="position: sticky; top: 0; background: var(--bg-color);">
                         <tr style="border-bottom: 2px solid var(--border-color); color: var(--text-muted);">
@@ -1119,7 +1457,9 @@
                         </tr>
                     </thead>
                     <tbody id="avisoHistoryTableBody">
-                        <tr><td colspan="5" style="text-align: center; padding: 15px;">Carregando...</td></tr>
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 15px;">Carregando...</td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
@@ -1171,7 +1511,8 @@
         style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:2000; align-items:center; justify-content:center; overflow-y:auto;">
         <div class="stat-card" style="width: 100%; max-width: 500px; padding: 2rem;">
             <h3 style="margin-bottom: 1.5rem;"><i class="fa-solid fa-paper-plane"></i> Enviar Mensagem Avulsa</h3>
-            <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1.5rem;">Esta mensagem será enviada imediatamente via WhatsApp/SMS para todos os cidadãos cadastrados.</p>
+            <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1.5rem;">Esta mensagem será enviada
+                imediatamente via WhatsApp/SMS para todos os cidadãos cadastrados.</p>
             <form id="formMensagemAvulsa" onsubmit="enviarMensagemAvulsa(event)">
                 <div class="form-group" style="margin-bottom: 1.5rem;">
                     <label style="font-size: 0.85rem; font-weight: 600;">Texto da Mensagem</label>
@@ -1212,7 +1553,8 @@
 
                 <div style="display: flex; gap: 1rem; margin-top: 2.5rem;">
                     <button type="submit" id="btnConfirmarAlteracaoModal" class="btn btn-primary"
-                        style="flex: 1; padding: 12px; font-size: 1.1rem; font-weight: bold;">Confirmar Alteração</button>
+                        style="flex: 1; padding: 12px; font-size: 1.1rem; font-weight: bold;">Confirmar
+                        Alteração</button>
                     <button type="button" class="btn btn-outline" style="flex: 1; padding: 12px; font-size: 1.1rem;"
                         onclick="document.getElementById('modalAlterarSenha').style.display='none'">Cancelar</button>
                 </div>
@@ -1239,7 +1581,7 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
     <script src="js/main.js?v=1.0.10"></script>
-    <script src="js/admin-v2.js?v=2.2.3"></script>
+    <script src="js/admin-v2.js?v=2.2.4"></script>
     <!-- VLibras Widget -->
     <div vw class="enabled">
         <div vw-access-button class="active"></div>

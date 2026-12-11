@@ -36,7 +36,8 @@ def get_current_ocorrencias(
             query = db_sql.query(Ocorrencia).options(
                 joinedload(Ocorrencia.usuario),
                 joinedload(Ocorrencia.secretaria),
-                joinedload(Ocorrencia.ficha_policial)
+                joinedload(Ocorrencia.ficha_policial),
+                joinedload(Ocorrencia.ficha_conselho_tutelar)
             )
             
             if sec_id:
@@ -57,7 +58,8 @@ def get_current_ocorrencias(
             query = db_sql.query(Ocorrencia).options(
                 joinedload(Ocorrencia.usuario),
                 joinedload(Ocorrencia.secretaria),
-                joinedload(Ocorrencia.ficha_policial)
+                joinedload(Ocorrencia.ficha_policial),
+                joinedload(Ocorrencia.ficha_conselho_tutelar)
             ).filter(Ocorrencia.usuario_id == current_user.id)
 
         if status and status.strip():
@@ -305,6 +307,53 @@ async def update_status(
             ficha.agente_responsavel = form_data.get('fp_agente_responsavel')
             ficha.comandante_geral = form_data.get('fp_comandante_geral')
 
+        # Ficha Conselho Tutelar Logic
+        has_ficha_ct = form_data.get('has_ficha_ct') == 'true'
+        if has_ficha_ct:
+            ocorrencia.status = "resolvido"
+            status_limpo = "resolvido"
+            if ocorrencia.usuario:
+                phone_to_send = ocorrencia.usuario.whatsapp or ocorrencia.usuario.telefone
+                should_send = True
+
+            from ..models.schema import FichaConselhoTutelar
+            ficha_ct = db_sql.query(FichaConselhoTutelar).filter(FichaConselhoTutelar.ocorrencia_id == id).first()
+            if not ficha_ct:
+                ficha_ct = FichaConselhoTutelar(ocorrencia_id=id)
+                db_sql.add(ficha_ct)
+
+            ficha_ct.data_atendimento = form_data.get('ct_data_atendimento')
+            ficha_ct.hora_atendimento = form_data.get('ct_hora_atendimento')
+            ficha_ct.origem_denuncia = form_data.get('ct_origem_denuncia')
+            ficha_ct.tipo_violacao = form_data.get('ct_tipo_violacao')
+            ficha_ct.tipo_violacao_outro = form_data.get('ct_tipo_violacao_outro')
+
+            ficha_ct.crianca_nome = form_data.get('ct_crianca_nome')
+            ficha_ct.crianca_data_nascimento = form_data.get('ct_crianca_data_nascimento')
+            ficha_ct.crianca_idade = form_data.get('ct_crianca_idade')
+            ficha_ct.crianca_sexo = form_data.get('ct_crianca_sexo')
+            ficha_ct.crianca_escola = form_data.get('ct_crianca_escola')
+            ficha_ct.crianca_endereco = form_data.get('ct_crianca_endereco')
+
+            ficha_ct.responsavel_nome = form_data.get('ct_responsavel_nome')
+            ficha_ct.responsavel_parentesco = form_data.get('ct_responsavel_parentesco')
+            ficha_ct.responsavel_cpf_rg = form_data.get('ct_responsavel_cpf_rg')
+            ficha_ct.responsavel_telefone = form_data.get('ct_responsavel_telefone')
+            ficha_ct.responsavel_endereco = form_data.get('ct_responsavel_endereco')
+
+            ficha_ct.agressor_nome = form_data.get('ct_agressor_nome')
+            ficha_ct.agressor_vinculo = form_data.get('ct_agressor_vinculo')
+            ficha_ct.agressor_cpf_rg = form_data.get('ct_agressor_cpf_rg')
+            ficha_ct.agressor_endereco = form_data.get('ct_agressor_endereco')
+
+            ficha_ct.relato_situacao = form_data.get('ct_relato_situacao')
+            ficha_ct.medidas_aplicadas = form_data.get('ct_medidas_aplicadas')
+            ficha_ct.encaminhamento = form_data.get('ct_encaminhamento')
+
+            ficha_ct.conselheiro_responsavel = form_data.get('ct_conselheiro_responsavel')
+            ficha_ct.conselheiros_apoio = form_data.get('ct_conselheiros_apoio')
+            ficha_ct.coordenacao_ct = form_data.get('ct_coordenacao_ct')
+
         db_sql.commit()
         
         # Se for ocorrência do Pânico/Guarda e tiver sido finalizada ou com ficha preenchida, notificar Secretaria da Mulher (sec 16)
@@ -408,7 +457,7 @@ async def avaliar_ocorrencia(
 @router.delete("/{ocorrencia_id}", status_code=status.HTTP_204_NO_CONTENT)
 def deletar_ocorrencia(ocorrencia_id: int, current_admin = Depends(get_general_admin), db_sql: Session = Depends(get_db)):
     """Deleta uma ocorrência. Apenas o administrador geral."""
-    from app.models.schema import LogAuditoria, Resposta
+    from app.models.schema import LogAuditoria, Resposta, FichaPolicial, FichaConselhoTutelar
     
     oc = db_sql.query(Ocorrencia).filter(Ocorrencia.id == ocorrencia_id).first()
     if not oc:
@@ -416,8 +465,10 @@ def deletar_ocorrencia(ocorrencia_id: int, current_admin = Depends(get_general_a
     
     protocolo = oc.protocolo
     
-    # Delete related responses
+    # Delete related responses and fichas
     db_sql.query(Resposta).filter(Resposta.ocorrencia_id == ocorrencia_id).delete()
+    db_sql.query(FichaPolicial).filter(FichaPolicial.ocorrencia_id == ocorrencia_id).delete()
+    db_sql.query(FichaConselhoTutelar).filter(FichaConselhoTutelar.ocorrencia_id == ocorrencia_id).delete()
     
     db_sql.delete(oc)
     
