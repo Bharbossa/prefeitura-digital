@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
         window.location.href = '/admin/index.html';
         return;
     }
-    
+
     initAdmin();
 
     // Mobile menu toggle logic
@@ -57,16 +57,16 @@ async function initAdmin() {
                 user = refreshedUser;
                 currentSecId = user.secretaria_id;
             }
-        } catch(e) {
+        } catch (e) {
             console.error("Error refreshing user info:", e);
         }
     }
-    
+
     // Update User Info in header
     document.getElementById('userName').innerText = user ? (user.nome || user.email) : '';
     document.getElementById('userRole').innerText = currentRole === 'admin' ? 'Administrador Geral' : `Sub-Administrador (${(user && user.secretaria_nome) || 'Secretaria'})`;
     document.getElementById('roleDebug').innerText = `[${currentRole}]`;
-    
+
     // Avatar Logic
     const avatar = document.getElementById('userAvatar');
     if (user.foto_perfil) {
@@ -79,7 +79,7 @@ async function initAdmin() {
 
 
     setupSidebar();
-    
+
     // Quick Actions for Admin
     const quickActions = document.getElementById('adminQuickActions');
     if (quickActions) {
@@ -91,7 +91,7 @@ async function initAdmin() {
     }
 
     loadDashboard();
-    
+
     // Global listeners
     document.getElementById('formAdmin')?.addEventListener('submit', createSubAdmin);
 }
@@ -185,12 +185,12 @@ function setupSidebar() {
             </div>
         `;
     }
-    
+
     const allowedPanicoEmails = ['patrulhamariadapenha.gcm.clp@gmail.com', 'guardamunicipalcolonia@gmail.com'];
     const userEmail = (user && user.email) ? user.email.toLowerCase().trim() : '';
     const isPanicoSecretaria = user && (user.secretaria_id == 16 || user.secretaria_id == 17 || (user.secretaria_nome && (user.secretaria_nome.toLowerCase().includes('mulher') || user.secretaria_nome.toLowerCase().includes('guarda') || user.secretaria_nome.toLowerCase().includes('patrulha'))));
     const isPanicoAdmin = user && (allowedPanicoEmails.map(e => e.toLowerCase()).includes(userEmail) || isPanicoSecretaria);
-    
+
     if (currentRole === 'admin' || (currentRole === 'subadmin' && isPanicoAdmin)) {
         html += `
             <div class="nav-item" onclick="showSection('gestao-panico', this)">
@@ -198,7 +198,7 @@ function setupSidebar() {
             </div>
         `;
     }
-    
+
     if (currentRole === 'admin' || currentRole === 'subadmin') {
         html += `
             <div class="nav-item" onclick="showSection('admins', this)">
@@ -218,7 +218,7 @@ function setupSidebar() {
 function showSection(sectionId, element) {
     // Role check for specific sections
     let restricted = ['usuarios', 'auditoria', 'usuarios-todos', 'contabilidade', 'mapas', 'avisos', 'seguranca', 'backups'];
-    
+
     const user = getUserInfo();
     const isInfra = user && user.secretaria_nome && user.secretaria_nome.toLowerCase().includes('infraestrutura');
     if (currentRole === 'subadmin' && isInfra) {
@@ -249,10 +249,10 @@ function showSection(sectionId, element) {
     document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
 
     document.getElementById(sectionId).classList.add('active');
-    
+
     document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
     element.classList.add('active');
-    
+
     // Breadcrumbs
     const titles = {
         'dashboard': 'Dashboard Geral',
@@ -326,13 +326,13 @@ async function loadDashboard() {
         });
         if (!res.ok) return;
         const data = await res.json();
-        
+
         // Render Stats
         renderStats(data);
-        
+
         // Chart
         renderDashboardChart(data.ocorrencias);
-        
+
         // Secretariat Breakdown Chart (Admin only)
         if (currentRole === 'admin') {
             document.getElementById('secChartContainer').style.display = 'block';
@@ -340,10 +340,10 @@ async function loadDashboard() {
         } else {
             document.getElementById('secChartContainer').style.display = 'none';
         }
-        
+
         // Recent Activity (just reuse occurrences for now)
         loadRecentActivity();
-    } catch(e) { console.error(e); }
+    } catch (e) { console.error(e); }
 }
 
 let secChart = null;
@@ -381,7 +381,7 @@ async function renderSecretariaChart() {
                 scales: { y: { beginAtZero: true } }
             }
         });
-    } catch(e) {}
+    } catch (e) { }
 }
 
 let adminHeatmap = null;
@@ -408,7 +408,7 @@ async function loadHeatmap() {
 
         // Remove camadas antigas
         if (adminHeatLayer) {
-            try { adminHeatmap.removeLayer(adminHeatLayer); } catch (_) {}
+            try { adminHeatmap.removeLayer(adminHeatLayer); } catch (_) { }
             adminHeatLayer = null;
         }
         adminHeatmap.eachLayer((layer) => {
@@ -440,7 +440,7 @@ async function loadHeatmap() {
                         ${p.status ? `<div style="font-size: 0.8rem;"><b>📌 Status:</b> ${p.status}</div>` : ''}
                     </div>
                 `);
-                cm.on('mouseover', function() { this.openPopup(); });
+                cm.on('mouseover', function () { this.openPopup(); });
             }
             markerList.push(cm);
         });
@@ -459,7 +459,7 @@ async function loadHeatmap() {
                 const size = adminHeatmap.getSize();
                 if (!size || size.x <= 0 || size.y <= 0) return;
                 if (adminHeatLayer) {
-                    try { adminHeatmap.removeLayer(adminHeatLayer); } catch (_) {}
+                    try { adminHeatmap.removeLayer(adminHeatLayer); } catch (_) { }
                 }
                 try {
                     adminHeatLayer = L.heatLayer(heatData, {
@@ -498,11 +498,11 @@ async function loadUserHeatmap() {
         let res = await fetch(`${ADMIN_API}/metrics/users-heatmap`, {
             headers: { 'Authorization': `Bearer ${getToken()}` }
         });
-        
+
         let data = null;
         if (res.ok) {
             data = await res.json();
-            
+
             // Garantir que cadastros do Belo Jardim/Bela Jardim/Loteamento Belo Jardim fiquem posicionados corretamente no Bairro Belo Jardim
             if (data && data.cidadaos && data.cidadaos.length > 0) {
                 const newHeatPoints = [];
@@ -533,7 +533,7 @@ async function loadUserHeatmap() {
                 const rawBairros = await resBairro.json();
                 const list = Array.isArray(rawBairros) ? rawBairros : (rawBairros.bairros || []);
                 const totalSum = list.reduce((acc, item) => acc + (item.total || 0), 0);
-                
+
                 const base_coords = {
                     // Bairro Vila Nova (Rua Antônio de Barros Pereira area)
                     "Vila Nova": [-8.9145991, -35.7265750],
@@ -593,22 +593,22 @@ async function loadUserHeatmap() {
                     "Genildo Loureiro": [-8.9118782, -35.7143524],
                     "José Maria Ramos": [-8.9106410, -35.7156470]
                 };
-                
+
                 const clamp = (lt, lg) => [
                     Math.max(-8.9160, Math.min(-8.9065, lt)),
                     Math.max(-35.7270, Math.min(-35.7135, lg))
                 ];
-                
+
                 const localidades = [];
                 const heat_points = [];
-                
+
                 list.forEach((item, idx) => {
                     const name = item.endereco || item.bairro || item.rua || item.name || 'Desconhecido';
                     const nameLow = name.toLowerCase();
                     let lat = -8.9113702;
                     let lng = -35.7208226;
                     let found = false;
-                    
+
                     const isBelo = (nameLow.includes('belo') || nameLow.includes('bela')) && (nameLow.includes('jardim') || nameLow.includes('jadim') || nameLow.includes('jadin'));
                     if (isBelo) {
                         lat = -8.9148500;
@@ -624,23 +624,23 @@ async function loadUserHeatmap() {
                             }
                         }
                     }
-                    
+
                     if (!found) {
                         lat = -8.9113702 + (Math.sin(idx + 1) * 0.0001);
                         lng = -35.7208226 + (Math.cos(idx + 1) * 0.0001);
                     }
-                    
+
                     const [cLat, cLng] = clamp(lat, lng);
                     localidades.push({ name, lat: cLat, lng: cLng, total: item.total });
                     const spreadLat = isBelo ? 0.0006 : 0.0003;
                     const spreadLng = isBelo ? 0.0010 : 0.0004;
-                    
+
                     for (let i = 0; i < item.total; i++) {
                         const [hLat, hLng] = clamp(cLat + ((Math.random() - 0.5) * 2 * spreadLat), cLng + ((Math.random() - 0.5) * 2 * spreadLng));
                         heat_points.push({ lat: hLat, lng: hLng, weight: 1 });
                     }
                 });
-                
+
                 data = {
                     localidades,
                     heat_points,
@@ -657,7 +657,7 @@ async function loadUserHeatmap() {
         }
 
         if (userHeatLayer) {
-            try { userHeatmap.removeLayer(userHeatLayer); } catch (_) {}
+            try { userHeatmap.removeLayer(userHeatLayer); } catch (_) { }
             userHeatLayer = null;
         }
         userHeatmap.eachLayer((layer) => {
@@ -672,7 +672,7 @@ async function loadUserHeatmap() {
         if (data.cidadaos && data.cidadaos.length > 0) {
             data.cidadaos.forEach(c => {
                 if (!c.lat || !c.lng) return;
-                
+
                 const popupContent = `
                     <div style="padding: 6px; font-family: 'Inter', sans-serif; min-width: 220px; color: #1e293b;">
                         <div style="font-weight: 700; font-size: 0.95rem; color: #10b981; margin-bottom: 6px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;">
@@ -688,7 +688,7 @@ async function loadUserHeatmap() {
                         </div>
                     </div>
                 `;
-                
+
                 const circle = L.circleMarker([c.lat, c.lng], {
                     radius: 7,
                     fillColor: '#10b981',
@@ -697,12 +697,12 @@ async function loadUserHeatmap() {
                     opacity: 1,
                     fillOpacity: 0.95
                 }).addTo(userHeatmap);
-                
+
                 circle.bindPopup(popupContent);
-                circle.on('mouseover', function() { this.openPopup(); });
+                circle.on('mouseover', function () { this.openPopup(); });
                 mapPoints.push(circle);
             });
-            
+
             if (mapPoints.length > 0) {
                 const group = new L.featureGroup(mapPoints);
                 userHeatmap.fitBounds(group.getBounds(), { padding: [40, 40], maxZoom: 16 });
@@ -717,7 +717,7 @@ async function loadUserHeatmap() {
                 const size = userHeatmap.getSize();
                 if (!size || size.x <= 0 || size.y <= 0) return;
                 if (userHeatLayer) {
-                    try { userHeatmap.removeLayer(userHeatLayer); } catch (_) {}
+                    try { userHeatmap.removeLayer(userHeatLayer); } catch (_) { }
                 }
                 try {
                     userHeatLayer = L.heatLayer(heatData, {
@@ -748,26 +748,26 @@ async function loadBairrosChart() {
         });
         if (!res.ok) return;
         const data = await res.json();
-        
+
         if (Array.isArray(data)) {
             bairrosChartRawData = { bairros: data, ruas: data };
         } else {
             bairrosChartRawData = data;
         }
-        
+
         if (!bairrosChartRawData.ruas || !bairrosChartRawData.ruas.length) {
             bairrosChartRawData.ruas = bairrosChartRawData.bairros || [];
         }
-        
+
         renderBairrosChart(activeBairroMode);
-    } catch(e) { console.error("Erro grafico bairros:", e); }
+    } catch (e) { console.error("Erro grafico bairros:", e); }
 }
 
 function switchBairrosChart(mode) {
     activeBairroMode = mode;
     const btnBairro = document.getElementById('btnBairro');
     const btnRua = document.getElementById('btnRua');
-    
+
     if (btnBairro && btnRua) {
         if (mode === 'bairros') {
             btnBairro.className = 'btn btn-sm btn-primary';
@@ -777,7 +777,7 @@ function switchBairrosChart(mode) {
             btnRua.className = 'btn btn-sm btn-primary';
         }
     }
-    
+
     renderBairrosChart(mode);
 }
 
@@ -830,10 +830,10 @@ function renderBairrosChart(mode) {
 
 function renderStats(data) {
     const grid = document.getElementById('statsGrid');
-    
+
     const oc = data.ocorrencias;
     const ag = data.agendamentos;
-    
+
     let html = `
         <div class="stat-card">
             <div class="stat-icon" style="background: #eff6ff; color: #2563eb;"><i class="fa-solid fa-clipboard-question"></i></div>
@@ -879,7 +879,7 @@ function renderStats(data) {
             starColor = '#ef4444';
             feedback = "Atenção";
         }
-        
+
         html += `
             <div class="stat-card" style="border: 1px solid #fde68a; background: #fffdf5;">
                 <div class="stat-icon" style="background: #fffbeb; color: ${starColor};"><i class="fa-solid fa-star"></i></div>
@@ -898,7 +898,7 @@ function renderStats(data) {
 function renderDashboardChart(oc) {
     const ctx = document.getElementById('statusChartAdmin').getContext('2d');
     if (statusChart) statusChart.destroy();
-    
+
     const isEmpty = oc.pendentes === 0 && oc.resolvidas === 0;
 
     statusChart = new Chart(ctx, {
@@ -914,11 +914,11 @@ function renderDashboardChart(oc) {
         },
         options: {
             cutout: '70%',
-            plugins: { 
+            plugins: {
                 legend: { position: 'bottom' },
                 tooltip: {
                     callbacks: {
-                        label: function(context) {
+                        label: function (context) {
                             if (isEmpty) return ' Sem ocorrências';
                             return ' ' + context.label + ': ' + context.raw;
                         }
@@ -1036,24 +1036,24 @@ async function loadRecentActivity() {
                     <div style="display: flex; gap: 0.5rem; align-items: center;">
                         <span class="badge badge-${statusType}">${item.status}</span>
                         ${item.latitude && item.longitude ? `<button class="btn btn-outline" title="Ver no Mapa" style="border-color: #10b981; color: #10b981; padding: 4px 10px; font-size: 0.75rem;" onclick="openAdminMap('${item.latitude}', '${item.longitude}', '${encodeURIComponent(item.titulo)}')"><i class="fa-solid fa-location-dot"></i></button>` : ''}
-                        ${item.type === 'ocorrencia' && currentRole==='admin' && s !== 'resolvido' ? `<button class="btn" style="background-color: #ef4444; color: white; border: none; font-weight: bold; margin-left: 8px; padding: 4px 10px; border-radius: 6px; box-shadow: 0 2px 5px rgba(239, 68, 68, 0.4); display: flex; align-items: center; gap: 5px; font-size: 0.75rem;" title="Cobrar Secretaria URGENTE" onclick="cobrarSecretaria('${item.id}')"><i class="fa-solid fa-bell fa-shake"></i> Cobrar</button>` : ''}
+                        ${item.type === 'ocorrencia' && currentRole === 'admin' && s !== 'resolvido' ? `<button class="btn" style="background-color: #ef4444; color: white; border: none; font-weight: bold; margin-left: 8px; padding: 4px 10px; border-radius: 6px; box-shadow: 0 2px 5px rgba(239, 68, 68, 0.4); display: flex; align-items: center; gap: 5px; font-size: 0.75rem;" title="Cobrar Secretaria URGENTE" onclick="cobrarSecretaria('${item.id}')"><i class="fa-solid fa-bell fa-shake"></i> Cobrar</button>` : ''}
                     </div>
                 </div>
             `;
         });
-    } catch(e) { console.error(e); }
+    } catch (e) { console.error(e); }
 }
 
 async function loadOcorrencias() {
     const status = document.getElementById('filterOcorrenciaStatus').value;
-    const url = `${API_URL}/ocorrencias${status ? '?status='+status : ''}`;
-    
+    const url = `${API_URL}/ocorrencias${status ? '?status=' + status : ''}`;
+
     try {
         const res = await fetch(url, { headers: { 'Authorization': `Bearer ${getToken()}` } });
         if (res.ok) {
             let list = await res.json();
             currentLoadedOcorrencias = list;
-            
+
             const user = getUserInfo();
             const userSecName = (user && user.secretaria_nome ? user.secretaria_nome : '').toLowerCase();
             const userEmail = (user && user.email ? user.email : '').toLowerCase();
@@ -1066,7 +1066,7 @@ async function loadOcorrencias() {
                     list = list.filter(o => parseInt(o.secretaria_id) === parseInt(currentSecId));
                 }
             }
-            
+
             const container = document.getElementById('ocorrenciasTableContainer');
             if (list.length === 0) {
                 container.innerHTML = '<p style="padding: 2rem; text-align: center;">Nenhuma ocorrência encontrada.</p>';
@@ -1081,7 +1081,7 @@ async function loadOcorrencias() {
                             <th>Título</th>
                             <th>Cidadão</th>
                             <th style="min-width: 150px;">Local</th>
-                            ${currentRole==='admin' ? '<th>Secretaria</th>' : ''}
+                            ${currentRole === 'admin' ? '<th>Secretaria</th>' : ''}
                             <th>Data</th>
                             <th>Status</th>
                             <th>Ações</th>
@@ -1105,12 +1105,12 @@ async function loadOcorrencias() {
                 const isConselhoTutelarUser = parseInt(currentSecId) === 46 || userSecName.includes('conselho tutelar');
 
                 const printBtn = `<button class="btn btn-outline" title="Imprimir" onclick="imprimirProtocolo('${o.id}')"><i class="fa-solid fa-print"></i></button>`;
-                
+
                 const hasSpecialFicha = isGCM || isSecMulher || isConselhoTutelar || isConselhoTutelarUser;
                 let updateBtnText = 'Atualizar';
                 if (s === 'resolvido') updateBtnText = 'Ver/Editar Ficha';
                 else if (hasSpecialFicha) updateBtnText = 'Preencher Ficha';
-                
+
                 const updateBtn = (s === 'resolvido' && !hasSpecialFicha && !hasFichaData && !hasFichaCtData) ? '' : `<button class="btn btn-primary" onclick="openResponseModal('${o.id}', '${encodeURIComponent(o.titulo)}', '${encodeURIComponent(o.secretaria_nome || '')}')">${updateBtnText}</button>`;
                 const statusBtn = `<div style="display: flex; gap: 5px;">${printBtn}${updateBtn}</div>`;
 
@@ -1123,7 +1123,7 @@ async function loadOcorrencias() {
                             ${o.rua || 'N/A'}${o.ponto_referencia ? ` (${o.ponto_referencia})` : ''}
                             ${o.latitude != null && o.longitude != null ? `<br><a href="javascript:void(0)" onclick="openAdminMap('${o.latitude}', '${o.longitude}', '${encodeURIComponent(o.titulo)}')" style="color: #10b981; font-weight: 600; text-decoration: none; font-size: 0.75rem; display: inline-block; margin-top: 4px;"><i class="fa-solid fa-location-dot"></i> Ver no Mapa</a>` : ''}
                         </td>
-                        ${currentRole==='admin' ? `<td>${o.secretaria_nome || 'N/A'}</td>` : ''}
+                        ${currentRole === 'admin' ? `<td>${o.secretaria_nome || 'N/A'}</td>` : ''}
                         <td>${new Date(o.data).toLocaleString()}</td>
                         <td><span class="badge badge-${s === 'resolvido' ? 'done' : (s === 'em_atendimento' ? 'progress' : (s === 'cancelado' ? 'danger' : 'pending'))}">${o.status}</span></td>
                         <td>
@@ -1134,8 +1134,8 @@ async function loadOcorrencias() {
                                 ${o.foto ? `<button class="btn btn-outline" title="Ver Foto" onclick="window.open('${MEDIA_URL}/${o.foto.replace(/\\/g, '/')}', '_blank')"><i class="fa-solid fa-image"></i></button>` : ''}
                                 ${o.video ? `<button class="btn btn-outline" title="Ver Vídeo" onclick="window.open('${MEDIA_URL}/${o.video.replace(/\\/g, '/')}', '_blank')"><i class="fa-solid fa-video"></i></button>` : ''}
                                 ${o.documento ? `<button class="btn btn-outline" title="Ver PDF" style="border-color: #8b5cf6; color: #8b5cf6;" onclick="window.open('${MEDIA_URL}/${o.documento.replace(/\\/g, '/')}', '_blank')"><i class="fa-solid fa-file-pdf"></i></button>` : ''}
-                                ${currentRole==='admin' ? `<button class="btn btn-outline" title="Excluir Ocorrência" style="border-color: #ef4444; color: #ef4444;" onclick="deletarOcorrencia('${o.id}')"><i class="fa-solid fa-trash"></i></button>` : ''}
-                                ${currentRole==='admin' && s !== 'resolvido' ? `<button class="btn" style="background-color: #ef4444; color: white; border: none; font-weight: bold; margin-left: 8px; padding: 6px 12px; border-radius: 6px; box-shadow: 0 2px 5px rgba(239, 68, 68, 0.4); display: flex; align-items: center; gap: 5px;" title="Cobrar Secretaria URGENTE" onclick="cobrarSecretaria('${o.id}')"><i class="fa-solid fa-bell fa-shake"></i> Cobrar</button>` : ''}
+                                ${currentRole === 'admin' ? `<button class="btn btn-outline" title="Excluir Ocorrência" style="border-color: #ef4444; color: #ef4444;" onclick="deletarOcorrencia('${o.id}')"><i class="fa-solid fa-trash"></i></button>` : ''}
+                                ${currentRole === 'admin' && s !== 'resolvido' ? `<button class="btn" style="background-color: #ef4444; color: white; border: none; font-weight: bold; margin-left: 8px; padding: 6px 12px; border-radius: 6px; box-shadow: 0 2px 5px rgba(239, 68, 68, 0.4); display: flex; align-items: center; gap: 5px;" title="Cobrar Secretaria URGENTE" onclick="cobrarSecretaria('${o.id}')"><i class="fa-solid fa-bell fa-shake"></i> Cobrar</button>` : ''}
                             </div>
                         </td>
                     </tr>
@@ -1144,7 +1144,7 @@ async function loadOcorrencias() {
             html += '</tbody></table>';
             container.innerHTML = html;
         }
-    } catch(e) { console.error("Error loading ocorrencias:", e); }
+    } catch (e) { console.error("Error loading ocorrencias:", e); }
 }
 
 // ... Additional list loaders (Agendamentos, Users, Admins, Logs) follow similar patterns ...
@@ -1156,7 +1156,7 @@ function openResponseModal(id, title, secNome = '') {
     document.getElementById('modalResponseTitle').innerText = `Atualizar #${id}`;
     document.getElementById('modalResponseSubtitle').innerText = title;
     document.getElementById('respText').value = "";
-    
+
     const oc = (currentLoadedOcorrencias || []).find(item => item.id == id);
     const user = getUserInfo();
     const userSecName = (user && user.secretaria_nome ? user.secretaria_nome : '').toLowerCase();
@@ -1166,7 +1166,7 @@ function openResponseModal(id, title, secNome = '') {
     const isConselhoTutelar = (oc && parseInt(oc.secretaria_id) === 46) || secNome.toLowerCase().includes('conselho tutelar');
     const isPanicTitle = title.toLowerCase().includes('pânico') || title.toLowerCase().includes('panico');
     const isGCM = isPanicTitle || secNome.toLowerCase().includes('guarda') || secNome.toLowerCase().includes('gcm') || secNome.toLowerCase().includes('segurança') || secNome.toLowerCase().includes('seguranca');
-    
+
     const fichaContainer = document.getElementById('fichaPolicialContainer');
     const fichaCtContainer = document.getElementById('fichaConselhoTutelarContainer');
     const printBtn = document.getElementById('btnPrintFicha');
@@ -1325,7 +1325,7 @@ function openResponseModal(id, title, secNome = '') {
     }
 
     document.getElementById('modalResponse').style.display = 'flex';
-    
+
     document.getElementById('btnConfirmResp').onclick = () => confirmResolution(id);
 }
 
@@ -1345,26 +1345,26 @@ async function confirmResolution(id) {
             return alert("Por favor, digite uma resposta para o cidadão.");
         }
     }
-    
+
     const formData = new FormData();
     formData.append('resposta', resp);
-    
+
     const fotoInput = document.getElementById('respFoto');
     if (fotoInput && fotoInput.files.length > 0) {
         formData.append('foto_resolucao', fotoInput.files[0]);
     }
     const selStatus = (isFichaActive || isFichaCtActive) ? 'resolvido' : (document.getElementById('respStatus') ? document.getElementById('respStatus').value : 'resolvido');
-    
+
     if (isFichaActive) {
         formData.append('has_ficha', 'true');
-        
+
         const textFields = ['fp_data_fato', 'fp_hora_fato', 'fp_hora_registro', 'fp_tipo_ocorrencia_outro', 'fp_vitima_nome', 'fp_vitima_cpf_rg', 'fp_vitima_data_nascimento', 'fp_vitima_endereco', 'fp_vitima_telefone', 'fp_suspeito_nome', 'fp_suspeito_apelido', 'fp_suspeito_cpf_rg', 'fp_suspeito_data_nascimento', 'fp_suspeito_endereco', 'fp_suspeito_caracteristicas', 'fp_objetos_envolvidos', 'fp_descricao_detalhada', 'fp_uso_algemas', 'fp_uso_algemas_justificativa', 'fp_emprego_forca', 'fp_emprego_forca_tipo', 'fp_emprego_forca_justificativa', 'fp_providencias_gcm', 'fp_agentes_envolvidos', 'fp_viatura', 'fp_encaminhamento', 'fp_agente_responsavel', 'fp_comandante_geral'];
-        
+
         textFields.forEach(field => {
             const el = document.getElementById(field);
             if (el) formData.append(field, el.value);
         });
-        
+
         // Handle radio button for tipo_ocorrencia
         const tipoRadio = document.querySelector('input[name="fp_tipo_ocorrencia"]:checked');
         if (tipoRadio) formData.append('fp_tipo_ocorrencia', tipoRadio.value);
@@ -1383,7 +1383,7 @@ async function confirmResolution(id) {
         const ctTipoRadio = document.querySelector('input[name="ct_tipo_violacao"]:checked');
         if (ctTipoRadio) formData.append('ct_tipo_violacao', ctTipoRadio.value);
     }
-    
+
     try {
         const res = await fetch(`${API_URL}/ocorrencias/${id}/status?status=${selStatus}`, {
             method: 'PATCH',
@@ -1393,7 +1393,7 @@ async function confirmResolution(id) {
         if (res.ok) {
             closeModal('modalResponse');
             if (document.getElementById('respFoto')) document.getElementById('respFoto').value = "";
-            
+
             // Clear ficha fields
             [fichaContainer, fichaCtContainer].forEach(c => {
                 if (!c) return;
@@ -1410,26 +1410,26 @@ async function confirmResolution(id) {
             const err = await res.json().catch(() => ({}));
             alert("Erro ao resolver: " + (err.detail || res.statusText));
         }
-    } catch(e) { alert("Erro de conexão: " + e.message); }
+    } catch (e) { alert("Erro de conexão: " + e.message); }
 }
 
 async function deletarOcorrencia(id) {
-    if(!confirm("Tem certeza que deseja excluir esta ocorrência permanentemente? Esta ação não pode ser desfeita.")) return;
+    if (!confirm("Tem certeza que deseja excluir esta ocorrência permanentemente? Esta ação não pode ser desfeita.")) return;
     try {
         const res = await fetch(`${API_URL}/ocorrencias/${id}`, {
             method: 'DELETE',
             headers: { 'Authorization': `Bearer ${getToken()}` }
         });
         if (res.ok) {
-            Swal.fire({icon: 'success', title: 'Excluído', text: 'Ocorrência excluída com sucesso.', timer: 1500});
+            Swal.fire({ icon: 'success', title: 'Excluído', text: 'Ocorrência excluída com sucesso.', timer: 1500 });
             loadOcorrencias();
             loadDashboard();
         } else {
-            const err = await res.json().catch(()=>({}));
-            Swal.fire({icon: 'error', title: 'Erro', text: err.detail || 'Erro ao excluir.'});
+            const err = await res.json().catch(() => ({}));
+            Swal.fire({ icon: 'error', title: 'Erro', text: err.detail || 'Erro ao excluir.' });
         }
-    } catch(e) {
-        Swal.fire({icon: 'error', title: 'Erro', text: 'Erro de conexão.'});
+    } catch (e) {
+        Swal.fire({ icon: 'error', title: 'Erro', text: 'Erro de conexão.' });
     }
 }
 
@@ -1446,8 +1446,8 @@ async function cobrarSecretaria(id) {
             const err = await res.json().catch(() => ({}));
             alert("Erro ao enviar alerta: " + (err.detail || res.statusText));
         }
-    } catch(e) {
-        Swal.fire({icon: 'error', title: 'Erro', text: 'Erro de conexão.'});
+    } catch (e) {
+        Swal.fire({ icon: 'error', title: 'Erro', text: 'Erro de conexão.' });
     }
 }
 
@@ -1457,11 +1457,11 @@ async function imprimirProtocolo(id) {
         const res = await fetch(`${API_URL}/ocorrencias`, {
             headers: { 'Authorization': `Bearer ${getToken()}` }
         });
-        if(res.ok) {
+        if (res.ok) {
             const data = await res.json();
             const o = data.find(i => i.id == id);
             if (!o) return;
-            
+
             const printWindow = window.open('', '_blank');
             printWindow.document.write(`
                 <html>
@@ -1502,7 +1502,7 @@ async function imprimirProtocolo(id) {
                         <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
                         <div>
                             <span class="label">RESPOSTA ADM:</span>
-                            <p>${(o.respostas && o.respostas.length > 0) ? o.respostas[o.respostas.length-1].mensagem : (o.status.toLowerCase() === 'resolvido' ? 'Serviço concluído com sucesso.' : 'Aguardando atendimento.')}</p>
+                            <p>${(o.respostas && o.respostas.length > 0) ? o.respostas[o.respostas.length - 1].mensagem : (o.status.toLowerCase() === 'resolvido' ? 'Serviço concluído com sucesso.' : 'Aguardando atendimento.')}</p>
                             ${o.foto_resolucao ? `
                                 <div style="margin-top: 15px; text-align: center;">
                                     <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 5px;">FOTO DA SOLUÇÃO:</p>
@@ -1520,7 +1520,7 @@ async function imprimirProtocolo(id) {
             `);
             printWindow.document.close();
         }
-    } catch(e) {}
+    } catch (e) { }
 }
 
 function openModal(id) { document.getElementById(id).style.display = 'flex'; }
@@ -1567,7 +1567,7 @@ async function loadAgendamentos() {
                 list = list.filter(a => parseInt(a.secretaria_id) === parseInt(currentSecId));
             }
             list = list.filter(a => a.tipo !== 'Concurso' && !isAgendamentoViagem(a));
-            
+
             const container = document.getElementById('agendamentosTableContainer');
             if (!container) return;
             if (list.length === 0) {
@@ -1580,7 +1580,7 @@ async function loadAgendamentos() {
                 const s = a.status.toLowerCase();
                 const isEmergencia = a.assunto && a.assunto.includes('EMERGÊNCIA');
                 const isBolsaFamilia = (a.tipo && a.tipo.toLowerCase().includes('bolsa')) || (a.assunto && a.assunto.toLowerCase().includes('bolsa')) || parseInt(a.secretaria_id) === 22;
-                
+
                 let anexosButtons = '';
                 if (a.anexo) {
                     const files = a.anexo.split(',');
@@ -1633,7 +1633,7 @@ async function loadAgendamentos() {
             html += '</tbody></table>';
             container.innerHTML = html;
         }
-    } catch(e) {
+    } catch (e) {
         console.error("Error loading agendamentos:", e);
     }
 }
@@ -1699,7 +1699,7 @@ async function loadViagens() {
             html += '</tbody></table>';
             container.innerHTML = html;
         }
-    } catch(e) {
+    } catch (e) {
         console.error("Error loading viagens:", e);
     }
 }
@@ -1723,9 +1723,9 @@ async function loadConcursos() {
             let list = await res.json();
             if (currentSecId) list = list.filter(a => parseInt(a.secretaria_id) === parseInt(currentSecId));
             list = list.filter(a => a.tipo === 'Concurso');
-            
+
             window.todasInscricoes = list;
-            
+
             const container = document.getElementById('concursosTableContainer');
             if (list.length === 0) {
                 container.innerHTML = '<p style="padding: 2rem; text-align: center;">Nenhuma inscrição encontrada.</p>';
@@ -1735,7 +1735,7 @@ async function loadConcursos() {
             let html = `<table class="data-table"><thead><tr><th>Inscrição</th><th>Protocolo</th><th>Inscrito</th><th>Assunto / Categoria</th><th>Data da Inscrição</th><th>Status</th><th>Ações</th></tr></thead><tbody>`;
             list.forEach(a => {
                 const s = a.status.toLowerCase();
-                
+
                 let anexosButtons = '';
                 if (a.anexo) {
                     const files = a.anexo.split(',');
@@ -1777,72 +1777,72 @@ async function loadConcursos() {
             html += '</tbody></table>';
             container.innerHTML = html;
         }
-    } catch(e) {
+    } catch (e) {
         console.error("Error loading concursos:", e);
     }
 }
 async function deletarAgendamento(id) {
-    const result = await Swal.fire({title: 'Atenção', text: 'TEM CERTEZA que deseja excluir esta inscrição/agendamento? Esta ação é IRREVERSÍVEL!', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sim, Excluir', cancelButtonText: 'Cancelar'}); if (!result.isConfirmed) return;
+    const result = await Swal.fire({ title: 'Atenção', text: 'TEM CERTEZA que deseja excluir esta inscrição/agendamento? Esta ação é IRREVERSÍVEL!', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sim, Excluir', cancelButtonText: 'Cancelar' }); if (!result.isConfirmed) return;
     try {
         const res = await fetch(`${API_URL}/agendamentos/${id}`, {
             method: 'DELETE',
             headers: { 'Authorization': `Bearer ${getToken()}` }
         });
         if (res.ok || res.status === 204) {
-            Swal.fire({icon: 'success', title: 'Sucesso', text: 'Inscrição/Agendamento excluído com sucesso!'});
+            Swal.fire({ icon: 'success', title: 'Sucesso', text: 'Inscrição/Agendamento excluído com sucesso!' });
             loadAgendamentos();
             loadViagens();
             loadConcursos();
             loadDashboard();
         } else {
-            Swal.fire({icon: 'error', title: 'Erro', text: 'Erro ao excluir.'});
+            Swal.fire({ icon: 'error', title: 'Erro', text: 'Erro ao excluir.' });
         }
-    } catch(e) { Swal.fire({icon: 'error', title: 'Erro', text: 'Erro de conexão.'}); }
+    } catch (e) { Swal.fire({ icon: 'error', title: 'Erro', text: 'Erro de conexão.' }); }
 }
 
 async function updateOcorrenciaStatus(id, status) {
-    const result = await Swal.fire({title: 'Atenção', text: `Mudar status para ${status}?`, icon: 'warning', showCancelButton: true, confirmButtonText: 'Sim', cancelButtonText: 'Não'}); if (!result.isConfirmed) return;
+    const result = await Swal.fire({ title: 'Atenção', text: `Mudar status para ${status}?`, icon: 'warning', showCancelButton: true, confirmButtonText: 'Sim', cancelButtonText: 'Não' }); if (!result.isConfirmed) return;
     try {
         const res = await fetch(`${API_URL}/ocorrencias/${id}/status?status=${status}`, {
             method: 'PATCH',
             headers: { 'Authorization': `Bearer ${getToken()}` }
         });
         if (res.ok) {
-            Swal.fire({icon: 'success', title: 'Sucesso', text: 'Status atualizado!'});
+            Swal.fire({ icon: 'success', title: 'Sucesso', text: 'Status atualizado!' });
             loadOcorrencias();
             loadDashboard();
         } else {
-            Swal.fire({icon: 'error', title: 'Erro', text: 'Erro ao atualizar status.'});
+            Swal.fire({ icon: 'error', title: 'Erro', text: 'Erro ao atualizar status.' });
         }
-    } catch(e) { Swal.fire({icon: 'error', title: 'Erro', text: 'Erro de conexão.'}); }
+    } catch (e) { Swal.fire({ icon: 'error', title: 'Erro', text: 'Erro de conexão.' }); }
 }
 
 async function resolveOcorrencia(id) {
     const resp = prompt("Digite a resposta ou parecer para o cidadão:");
     if (resp === null) return;
-    
+
     try {
         const res = await fetch(`${API_URL}/ocorrencias/${id}/status?status=Resolvido&resposta=${encodeURIComponent(resp)}`, {
             method: 'PATCH',
             headers: { 'Authorization': `Bearer ${getToken()}` }
         });
         if (res.ok) {
-            Swal.fire({icon: 'success', title: 'Sucesso', text: 'Ocorrência resolvida com sucesso!'});
+            Swal.fire({ icon: 'success', title: 'Sucesso', text: 'Ocorrência resolvida com sucesso!' });
             loadOcorrencias();
             loadDashboard();
         } else {
-            Swal.fire({icon: 'error', title: 'Erro', text: 'Erro ao resolver ocorrência.'});
+            Swal.fire({ icon: 'error', title: 'Erro', text: 'Erro ao resolver ocorrência.' });
         }
-    } catch(e) { Swal.fire({icon: 'error', title: 'Erro', text: 'Erro de conexão.'}); }
+    } catch (e) { Swal.fire({ icon: 'error', title: 'Erro', text: 'Erro de conexão.' }); }
 }
 
 function abrirModalConfirmacaoInscricao(id) {
     const a = window.todasInscricoes ? window.todasInscricoes.find(i => i.id == id) : null;
     if (!a) {
-        Swal.fire({icon: 'warning', title: 'Atenção', text: 'Inscrição não encontrada na memória. Recarregue a página.'});
+        Swal.fire({ icon: 'warning', title: 'Atenção', text: 'Inscrição não encontrada na memória. Recarregue a página.' });
         return;
     }
-    
+
     const anexoStr = a.anexo || '';
     const usuarioNome = a.usuario_nome || 'N/A';
     const assunto = a.assunto || 'N/A';
@@ -1872,7 +1872,7 @@ function abrirModalConfirmacaoInscricao(id) {
         modal.style.cssText = 'position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:9999; display:flex; justify-content:center; align-items:center; backdrop-filter: blur(5px);';
         document.body.appendChild(modal);
     }
-    
+
     modal.innerHTML = `
         <div style="background: #fff; border-radius: 12px; width: 90%; max-width: 700px; max-height: 90vh; overflow-y: auto; padding: 25px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); position: relative;">
             <i class="fa-solid fa-times" style="position: absolute; right: 20px; top: 20px; cursor: pointer; font-size: 1.5rem; color: #64748b;" onclick="document.getElementById('${modalId}').style.display='none'"></i>
@@ -1906,19 +1906,19 @@ async function executarUpdateAgendamento(id, status) {
             headers: { 'Authorization': `Bearer ${getToken()}` }
         });
         if (res.ok) {
-            Swal.fire({icon: 'success', title: 'Inscrição concluída com sucesso!', text: 'O comprovante com os documentos será gerado agora para impressão.', confirmButtonText: 'Ok'});
+            Swal.fire({ icon: 'success', title: 'Inscrição concluída com sucesso!', text: 'O comprovante com os documentos será gerado agora para impressão.', confirmButtonText: 'Ok' });
             loadAgendamentos();
             loadConcursos();
             loadDashboard();
-            
+
             // Imprime automaticamente junto com a confirmação
             imprimirAgendamento(id);
         } else {
             const err = await res.json();
-            Swal.fire({icon: 'error', title: 'Falha', text: 'Falha ao atualizar status: ' + (err.detail || '')});
+            Swal.fire({ icon: 'error', title: 'Falha', text: 'Falha ao atualizar status: ' + (err.detail || '') });
         }
-    } catch(e) { 
-        Swal.fire({icon: 'error', title: 'Erro', text: 'Erro de conexão.'}); 
+    } catch (e) {
+        Swal.fire({ icon: 'error', title: 'Erro', text: 'Erro de conexão.' });
     }
 }
 
@@ -1951,10 +1951,10 @@ async function updateAgendamento(id, status) {
             loadDashboard(); // Update metrics too
         } else {
             const err = await res.json();
-            Swal.fire({icon: 'error', title: 'Falha', text: 'Falha ao atualizar status: ' + (err.detail || '')});
+            Swal.fire({ icon: 'error', title: 'Falha', text: 'Falha ao atualizar status: ' + (err.detail || '') });
         }
-    } catch(e) { 
-        Swal.fire({icon: 'error', title: 'Erro', text: 'Erro de conexão.'}); 
+    } catch (e) {
+        Swal.fire({ icon: 'error', title: 'Erro', text: 'Erro de conexão.' });
     }
 }
 
@@ -1999,10 +1999,10 @@ async function recusarAgendamentoBolsaFamilia(id) {
             loadDashboard();
         } else {
             const err = await res.json().catch(() => ({}));
-            Swal.fire({icon: 'error', title: 'Falha', text: 'Falha ao recusar agendamento: ' + (err.detail || '')});
+            Swal.fire({ icon: 'error', title: 'Falha', text: 'Falha ao recusar agendamento: ' + (err.detail || '') });
         }
-    } catch(e) {
-        Swal.fire({icon: 'error', title: 'Erro', text: 'Erro de conexão.'});
+    } catch (e) {
+        Swal.fire({ icon: 'error', title: 'Erro', text: 'Erro de conexão.' });
     }
 }
 
@@ -2011,17 +2011,17 @@ async function imprimirAgendamento(id) {
         const res = await fetch(`${API_URL}/agendamentos`, {
             headers: { 'Authorization': `Bearer ${getToken()}` }
         });
-        if(res.ok) {
+        if (res.ok) {
             const data = await res.json();
             const a = data.find(i => i.id == id);
             if (!a) return;
-            
+
             let parceiroNome = '';
             if (a.assunto) {
                 const match = a.assunto.match(/(?:^|\|)\s*parceiro(?:\(a\))?:\s*([^|]+)/i);
                 if (match) parceiroNome = match[1].trim();
             }
-            
+
             let secretariaNomeStr = 'N/A';
             try {
                 const secRes = await fetch(`${API_URL}/secretarias`);
@@ -2030,23 +2030,23 @@ async function imprimirAgendamento(id) {
                     const secObj = secs.find(s => s.id == a.secretaria_id);
                     if (secObj) secretariaNomeStr = secObj.nome;
                 }
-            } catch(err) { console.error(err); }
-            
+            } catch (err) { console.error(err); }
+
             const isConcurso = a.tipo === 'Concurso';
             const isCulturaEsporte = isConcurso && a.assunto && (
-                a.assunto.toLowerCase().includes('papa-cuscuz') || 
-                a.assunto.toLowerCase().includes('pé de aço') || 
+                a.assunto.toLowerCase().includes('papa-cuscuz') ||
+                a.assunto.toLowerCase().includes('pé de aço') ||
                 a.assunto.toLowerCase().includes('pe de aco')
             );
             const titleText = isConcurso ? 'COMPROVANTE DE INSCRIÇÃO' : 'COMPROVANTE DE AGENDAMENTO';
             const iconHeader = isConcurso ? '🏆' : '📌';
             const dateLabel = isConcurso ? 'DATA DE INSCRIÇÃO:' : 'HORÁRIO MARCADO:';
-            
+
             let statusText = 'CONFIRMADO';
             let statusColor = '#10b981'; // Green
             let stampColor = '#10b981';
             let badgeText = isConcurso ? 'INSCRIÇÃO CONFIRMADA' : 'AGENDAMENTO CONFIRMADO';
-            
+
             if (a.status.toLowerCase() === 'pendente') {
                 statusText = 'PENDENTE';
                 statusColor = '#d97706'; // Amber-600
@@ -2112,32 +2112,32 @@ async function imprimirAgendamento(id) {
                             <div style="flex: 1;">
                                 <strong style="font-size: 1.2rem; color: #1e293b;">${(() => { const d = new Date(a.data_hora); const od = { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric' }; const ot = { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', hour12: false }; return d.toLocaleDateString('pt-BR', od) + ' às ' + d.toLocaleTimeString('pt-BR', ot) + ' (Horário de Brasília)'; })()}</strong>
                                 ${(() => {
-                                    const tipoStr = (a.tipo || '').toLowerCase();
-                                    const assuntoStr = (a.assunto || '').toLowerCase();
-                                    const secStr = (secretariaNomeStr || '').toLowerCase();
-                                    const isMaquina = tipoStr.includes('máquina') || tipoStr.includes('maquina') || tipoStr.includes('trator') || tipoStr.includes('açude') || tipoStr.includes('estrada') || assuntoStr.includes('maquina') || assuntoStr.includes('máquina') || assuntoStr.includes('trator') || assuntoStr.includes('arado') || assuntoStr.includes('açude') || assuntoStr.includes('barreiro');
-                                    const isAgricultura = secStr.includes('agricultura') || isMaquina;
-                                    if (isAgricultura) {
-                                        return `<div style="color: #dc2626; font-weight: 800; font-size: 0.9rem; margin-top: 4px; text-transform: uppercase;">⚠️ SUJEITO A ALTERAÇÃO DE DATA DE ACORDO COM AS MANUTENÇÕES EM MAQUINAS</div>`;
-                                    }
-                                    return '';
-                                })()}
+                    const tipoStr = (a.tipo || '').toLowerCase();
+                    const assuntoStr = (a.assunto || '').toLowerCase();
+                    const secStr = (secretariaNomeStr || '').toLowerCase();
+                    const isMaquina = tipoStr.includes('máquina') || tipoStr.includes('maquina') || tipoStr.includes('trator') || tipoStr.includes('açude') || tipoStr.includes('estrada') || assuntoStr.includes('maquina') || assuntoStr.includes('máquina') || assuntoStr.includes('trator') || assuntoStr.includes('arado') || assuntoStr.includes('açude') || assuntoStr.includes('barreiro');
+                    const isAgricultura = secStr.includes('agricultura') || isMaquina;
+                    if (isAgricultura) {
+                        return `<div style="color: #dc2626; font-weight: 800; font-size: 0.9rem; margin-top: 4px; text-transform: uppercase;">⚠️ SUJEITO A ALTERAÇÃO DE DATA DE ACORDO COM AS MANUTENÇÕES EM MAQUINAS</div>`;
+                    }
+                    return '';
+                })()}
                             </div>
                         </div>
                         <div class="row"><span class="label">SITUAÇÃO:</span> <strong style="color: ${statusColor};">${statusText}</strong></div>
                         ${(() => {
-                            const tipoStr = (a.tipo || '').toLowerCase();
-                            const assuntoStr = (a.assunto || '').toLowerCase();
-                            const secStr = (secretariaNomeStr || '').toLowerCase();
-                            const isViagem = tipoStr.includes('viagem') || tipoStr.includes('marcação de viagem') || assuntoStr.includes('viagem');
-                            const isGaragem = secStr.includes('garagem') || a.secretaria_id == 24 || isViagem;
-                            const isMaquina = tipoStr.includes('máquina') || tipoStr.includes('maquina') || tipoStr.includes('trator') || tipoStr.includes('açude') || tipoStr.includes('estrada') || assuntoStr.includes('maquina') || assuntoStr.includes('máquina') || assuntoStr.includes('trator') || assuntoStr.includes('arado') || assuntoStr.includes('açude') || assuntoStr.includes('barreiro');
-                            const isAgricultura = secStr.includes('agricultura') || isMaquina;
-                            const statusLow = (a.status || '').toLowerCase();
+                    const tipoStr = (a.tipo || '').toLowerCase();
+                    const assuntoStr = (a.assunto || '').toLowerCase();
+                    const secStr = (secretariaNomeStr || '').toLowerCase();
+                    const isViagem = tipoStr.includes('viagem') || tipoStr.includes('marcação de viagem') || assuntoStr.includes('viagem');
+                    const isGaragem = secStr.includes('garagem') || a.secretaria_id == 24 || isViagem;
+                    const isMaquina = tipoStr.includes('máquina') || tipoStr.includes('maquina') || tipoStr.includes('trator') || tipoStr.includes('açude') || tipoStr.includes('estrada') || assuntoStr.includes('maquina') || assuntoStr.includes('máquina') || assuntoStr.includes('trator') || assuntoStr.includes('arado') || assuntoStr.includes('açude') || assuntoStr.includes('barreiro');
+                    const isAgricultura = secStr.includes('agricultura') || isMaquina;
+                    const statusLow = (a.status || '').toLowerCase();
 
-                            let avisoHtml = '';
-                            if (isGaragem && isViagem && statusLow !== 'cancelado' && statusLow !== 'recusado') {
-                                avisoHtml += `
+                    let avisoHtml = '';
+                    if (isGaragem && isViagem && statusLow !== 'cancelado' && statusLow !== 'recusado') {
+                        avisoHtml += `
                                     <div style="background: #fef2f2; border: 2px dashed #ef4444; border-radius: 12px; padding: 18px 24px; margin-top: 20px; margin-bottom: 10px; text-align: center; box-shadow: 0 2px 8px rgba(239, 68, 68, 0.1);">
                                         <strong style="color: #dc2626; font-size: 1.2rem; display: block; margin-bottom: 6px; text-transform: uppercase;">
                                             ⚠️ ATENÇÃO - CONFIRMAÇÃO DE VIAGEM OBRIGATÓRIA
@@ -2147,10 +2147,10 @@ async function imprimirAgendamento(id) {
                                         </span>
                                     </div>
                                 `;
-                            }
+                    }
 
-                            if (isAgricultura) {
-                                avisoHtml += `
+                    if (isAgricultura) {
+                        avisoHtml += `
                                     <div style="background: #f0fdf4; border: 2px dashed #16a34a; border-radius: 12px; padding: 18px 24px; margin-top: 20px; margin-bottom: 10px; text-align: center; box-shadow: 0 2px 8px rgba(22, 163, 74, 0.1);">
                                         <strong style="color: #15803d; font-size: 1.2rem; display: block; margin-bottom: 6px; text-transform: uppercase;">
                                             🚜 ATENÇÃO - CONFIRMAÇÃO DA MÁQUINA AGRÍCOLA
@@ -2166,26 +2166,26 @@ async function imprimirAgendamento(id) {
                                         </span>
                                     </div>
                                 `;
-                            }
-                            return avisoHtml;
-                        })()}
+                    }
+                    return avisoHtml;
+                })()}
                         ${(() => {
-                            if (!a.anexo) return '';
-                            let anexosHtml = '<div style="margin-top: 20px; page-break-inside: avoid;"><h3 style="border-bottom: 2px solid #e2e8f0; padding-bottom: 5px; color: #1e293b;">Documentos Anexados</h3><div style="display: flex; gap: 15px; flex-wrap: wrap; margin-top: 15px;">';
-                            const files = a.anexo.split(',');
-                            files.forEach(f => {
-                                const trimFile = f.trim();
-                                if (!trimFile) return;
-                                const isImg = trimFile.match(/\.(jpeg|jpg|gif|png|webp)/i);
-                                if (isImg) {
-                                    anexosHtml += `<div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 5px; width: 45%; background: white;"><img src="${MEDIA_URL}/${trimFile.replace(/\\/g, '/')}" style="max-width: 100%; height: auto; border-radius: 4px;"></div>`;
-                                } else {
-                                    anexosHtml += `<div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 15px; background: #f1f5f9; width: 45%;"><a href="${MEDIA_URL}/${trimFile.replace(/\\/g, '/')}" target="_blank" style="color: #2563eb; font-weight: bold; text-decoration: none;">📄 Documento PDF Em Anexo</a></div>`;
-                                }
-                            });
-                            anexosHtml += '</div></div>';
-                            return anexosHtml;
-                        })()}
+                    if (!a.anexo) return '';
+                    let anexosHtml = '<div style="margin-top: 20px; page-break-inside: avoid;"><h3 style="border-bottom: 2px solid #e2e8f0; padding-bottom: 5px; color: #1e293b;">Documentos Anexados</h3><div style="display: flex; gap: 15px; flex-wrap: wrap; margin-top: 15px;">';
+                    const files = a.anexo.split(',');
+                    files.forEach(f => {
+                        const trimFile = f.trim();
+                        if (!trimFile) return;
+                        const isImg = trimFile.match(/\.(jpeg|jpg|gif|png|webp)/i);
+                        if (isImg) {
+                            anexosHtml += `<div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 5px; width: 45%; background: white;"><img src="${MEDIA_URL}/${trimFile.replace(/\\/g, '/')}" style="max-width: 100%; height: auto; border-radius: 4px;"></div>`;
+                        } else {
+                            anexosHtml += `<div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 15px; background: #f1f5f9; width: 45%;"><a href="${MEDIA_URL}/${trimFile.replace(/\\/g, '/')}" target="_blank" style="color: #2563eb; font-weight: bold; text-decoration: none;">📄 Documento PDF Em Anexo</a></div>`;
+                        }
+                    });
+                    anexosHtml += '</div></div>';
+                    return anexosHtml;
+                })()}
                     </div>
                     <div class="stamp"><div class="badge">${badgeText}</div></div>
                     <div style="text-align: center; margin-top: 40px;">
@@ -2196,7 +2196,7 @@ async function imprimirAgendamento(id) {
             `);
             printWindow.document.close();
         }
-    } catch(e) {
+    } catch (e) {
         alert("Erro ao gerar impressão.");
     }
 }
@@ -2207,7 +2207,7 @@ async function loadUsers() {
         if (res.ok) {
             const list = await res.json();
             const container = document.getElementById('usuariosTableContainer');
-            
+
             let html = `<table class="data-table"><thead><tr><th>ID</th><th>Nome</th><th>CPF</th><th>Status</th><th>Ações</th></tr></thead><tbody>`;
             list.forEach(u => {
                 const s = u.status.toLowerCase();
@@ -2229,18 +2229,18 @@ async function loadUsers() {
             html += '</tbody></table>';
             container.innerHTML = html;
         }
-    } catch(e) {}
+    } catch (e) { }
 }
 
 async function userAction(id, action) {
     if (action === 'delete' && !confirm("Excluir permanentemente?")) return;
-    const url = `${ADMIN_API}/users/${id}/${action === 'delete' ? '' : action}`;
+    const url = action === 'delete' ? `${ADMIN_API}/users/${id}` : `${ADMIN_API}/users/${id}/${action}`;
     const method = action === 'delete' ? 'DELETE' : 'POST';
-    
+
     try {
         const res = await fetch(url, { method, headers: { 'Authorization': `Bearer ${getToken()}` } });
         if (res.ok) { loadUsers(); loadDashboard(); }
-    } catch(e) { alert("Erro ao processar."); }
+    } catch (e) { alert("Erro ao processar."); }
 }
 
 async function loadAuditLogs() {
@@ -2249,7 +2249,7 @@ async function loadAuditLogs() {
         if (res.ok) {
             const list = await res.json();
             const container = document.getElementById('auditLogsTableContainer');
-            
+
             let html = `<table class="data-table"><thead><tr><th>Data</th><th>Admin</th><th>Ação</th><th>Detalhes</th></tr></thead><tbody>`;
             list.forEach(l => {
                 html += `
@@ -2264,7 +2264,7 @@ async function loadAuditLogs() {
             html += '</tbody></table>';
             container.innerHTML = html;
         }
-    } catch(e) {}
+    } catch (e) { }
 }
 
 async function loadAdmins() {
@@ -2273,7 +2273,7 @@ async function loadAdmins() {
         if (res.ok) {
             const list = await res.json();
             const container = document.getElementById('adminsTableContainer');
-            
+
             const btnNew = document.getElementById('btnNewAdminHeader');
             const titleSection = document.getElementById('adminsSectionTitle');
             if (currentRole === 'subadmin') {
@@ -2283,12 +2283,12 @@ async function loadAdmins() {
                 if (btnNew) btnNew.style.display = 'block';
                 if (titleSection) titleSection.innerText = 'Sub-Administradores (Secretarias)';
             }
-            
+
             // Need secretarias map for display
             const sRes = await fetch(`${API_URL}/secretarias`);
             const secs = await sRes.json();
             const sMap = {}; secs.forEach(s => sMap[s.id] = s.nome);
-            
+
             const select = document.getElementById('newAdminSec');
             select.innerHTML = secs.map(s => `<option value="${s.id}">${s.nome}</option>`).join('');
 
@@ -2317,7 +2317,7 @@ async function loadAdmins() {
             list.forEach(a => {
                 const currentUser = getUserInfo();
                 let actionButtons = '';
-                
+
                 if (currentRole === 'admin' || (currentRole === 'subadmin' && currentUser && a.id == currentUser.id)) {
                     actionButtons += `
                         <button class="btn btn-primary" style="font-size: 0.7rem; padding: 4px 10px;" onclick="openPasswordModal('${a.id}', 'subadmin', '${a.nome}')"><i class="fa-solid fa-key"></i> Trocar Senha</button>
@@ -2360,7 +2360,7 @@ async function loadAdmins() {
             html += '</tbody></table>';
             container.innerHTML = html;
         }
-    } catch(e) {}
+    } catch (e) { }
 }
 
 async function createSubAdmin(e) {
@@ -2394,7 +2394,7 @@ async function createSubAdmin(e) {
             const err = await res.json();
             alert(err.detail || "Erro ao cadastrar.");
         }
-    } catch(e) {}
+    } catch (e) { }
 }
 
 async function deleteAdmin(id) {
@@ -2412,8 +2412,8 @@ async function deleteAdmin(id) {
             const err = await res.json();
             alert(err.detail || "Erro ao excluir administrador.");
         }
-    } catch(e) {
-        Swal.fire({icon: 'error', title: 'Erro', text: 'Erro de conexão.'});
+    } catch (e) {
+        Swal.fire({ icon: 'error', title: 'Erro', text: 'Erro de conexão.' });
     }
 }
 
@@ -2427,7 +2427,7 @@ async function loadAllCombinedUsers() {
             const container = document.getElementById('allUsersTableContainer');
             const counter = document.getElementById('totalUsersCounter');
             if (counter) counter.innerText = list.length;
-            
+
             let html = `<table class="data-table"><thead><tr><th>Nome</th><th>E-mail</th><th>Telefone / Contato</th><th>Tipo</th><th>Status</th><th>Ações</th></tr></thead><tbody>`;
             list.forEach(u => {
                 const color = u.tipo === 'admin' ? '#ef4444' : (u.tipo === 'subadmin' ? '#f59e0b' : '#22c55e');
@@ -2435,7 +2435,7 @@ async function loadAllCombinedUsers() {
                 const telDisplay = u.telefone || u.whatsapp || 'Não informado';
                 const escNome = (u.nome || '').replace(/'/g, "\\'");
                 const escTel = telDisplay.replace(/'/g, "\\'");
-                
+
                 let panicoBtn = '';
                 if (u.source === 'usuario') {
                     const isPanicoAuth = u.botao_panico_autorizado === 1;
@@ -2465,7 +2465,7 @@ async function loadAllCombinedUsers() {
             html += '</tbody></table>';
             container.innerHTML = html;
         }
-    } catch(e) {
+    } catch (e) {
         console.error("Error loading all combined users:", e);
     }
 }
@@ -2492,9 +2492,9 @@ async function openEditPhoneModal(userId, source, userName, currentPhone) {
         try {
             const res = await fetch(`${ADMIN_API}/users/${userId}/phone`, {
                 method: 'PATCH',
-                headers: { 
+                headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${getToken()}` 
+                    'Authorization': `Bearer ${getToken()}`
                 },
                 body: JSON.stringify({ novo_telefone: newPhone.trim(), source: source })
             });
@@ -2527,14 +2527,14 @@ async function togglePanicoAuth(userId) {
         });
         if (res.ok) {
             loadAllCombinedUsers();
-            Swal.fire({icon: 'success', title: 'Atualizado', text: 'Permissão do botão do pânico alterada.', timer: 1500, showConfirmButton: false});
+            Swal.fire({ icon: 'success', title: 'Atualizado', text: 'Permissão do botão do pânico alterada.', timer: 1500, showConfirmButton: false });
         } else {
             const err = await res.json();
-            Swal.fire({icon: 'error', title: 'Erro', text: err.detail || 'Erro ao alterar permissão.'});
+            Swal.fire({ icon: 'error', title: 'Erro', text: err.detail || 'Erro ao alterar permissão.' });
         }
     } catch (e) {
         console.error(e);
-        Swal.fire({icon: 'error', title: 'Erro', text: 'Erro de conexão.'});
+        Swal.fire({ icon: 'error', title: 'Erro', text: 'Erro de conexão.' });
     }
 }
 
@@ -2544,7 +2544,7 @@ async function deleteCombinedUser(id, source) {
     try {
         const res = await fetch(url, { method: 'DELETE', headers: { 'Authorization': `Bearer ${getToken()}` } });
         if (res.ok) { loadAllCombinedUsers(); loadDashboard(); }
-    } catch(e) { Swal.fire({icon: 'error', title: 'Erro', text: 'Erro ao excluir.'}); }
+    } catch (e) { Swal.fire({ icon: 'error', title: 'Erro', text: 'Erro ao excluir.' }); }
 }
 
 let currentPasswordUserId = '';
@@ -2552,7 +2552,7 @@ let currentPasswordUserSource = '';
 
 function openPasswordModal(id, source, nome) {
     if (!id || id === 'undefined' || id === 'null') {
-        Swal.fire({icon: 'error', title: 'Erro Crítico', text: "ID do usuário está vazio ao abrir o modal! ID: " + id});
+        Swal.fire({ icon: 'error', title: 'Erro Crítico', text: "ID do usuário está vazio ao abrir o modal! ID: " + id });
         return;
     }
     currentPasswordUserId = id;
@@ -2564,7 +2564,7 @@ function openPasswordModal(id, source, nome) {
     document.getElementById('modalAlterarSenha').style.display = 'block';
 }
 
-window.submitAlterarSenha = async function() {
+window.submitAlterarSenha = async function () {
     const id = currentPasswordUserId || document.getElementById('senha_user_id').value;
     const source = currentPasswordUserSource || document.getElementById('senha_user_source').value;
     const new_password = document.getElementById('nova_senha_input').value;
@@ -2572,13 +2572,13 @@ window.submitAlterarSenha = async function() {
     if (!id || !source) {
         console.warn("Auto-submit evitado: id ou source ausentes.");
         if (document.getElementById('modalAlterarSenha').style.display === 'block') {
-             Swal.fire({icon: 'warning', title: 'Atenção', text: "ID ou Source sumiram do formulário. Feche o modal e abra novamente."});
+            Swal.fire({ icon: 'warning', title: 'Atenção', text: "ID ou Source sumiram do formulário. Feche o modal e abra novamente." });
         }
         return;
     }
 
     if (!new_password) {
-        Swal.fire({icon: 'warning', title: 'Atenção', text: "Digite a nova senha."});
+        Swal.fire({ icon: 'warning', title: 'Atenção', text: "Digite a nova senha." });
         return;
     }
 
@@ -2602,15 +2602,15 @@ window.submitAlterarSenha = async function() {
         });
 
         if (res.ok) {
-            Swal.fire({icon: 'success', title: 'Sucesso', text: 'Senha alterada com sucesso.'});
+            Swal.fire({ icon: 'success', title: 'Sucesso', text: 'Senha alterada com sucesso.' });
             document.getElementById('modalAlterarSenha').style.display = 'none';
         } else {
             const err = await res.json().catch(() => ({}));
             const errorMsg = typeof err.detail === 'string' ? err.detail : JSON.stringify(err.detail || "Erro desconhecido.");
-            Swal.fire({icon: 'error', title: 'Falha', text: "Erro ao alterar senha: " + errorMsg});
+            Swal.fire({ icon: 'error', title: 'Falha', text: "Erro ao alterar senha: " + errorMsg });
         }
-    } catch(err) {
-        Swal.fire({icon: 'error', title: 'Erro', text: 'Erro de conexão: ' + err.message});
+    } catch (err) {
+        Swal.fire({ icon: 'error', title: 'Erro', text: 'Erro de conexão: ' + err.message });
     } finally {
         if (btn) {
             btn.innerHTML = originalText;
@@ -2627,15 +2627,15 @@ async function updatePassword(e) {
     const confirm = document.getElementById('pwConfirm').value;
 
     if (!current || !newPw || !confirm) {
-        Swal.fire({icon: 'warning', title: 'Atenção', text: 'Por favor, preencha todos os campos de senha.'});
+        Swal.fire({ icon: 'warning', title: 'Atenção', text: 'Por favor, preencha todos os campos de senha.' });
         return;
     }
     if (newPw !== confirm) {
-        Swal.fire({icon: 'warning', title: 'Atenção', text: 'A nova senha e a confirmação não coincidem.'});
+        Swal.fire({ icon: 'warning', title: 'Atenção', text: 'A nova senha e a confirmação não coincidem.' });
         return;
     }
     if (newPw.length < 6) {
-        Swal.fire({icon: 'warning', title: 'Atenção', text: 'A nova senha deve ter pelo menos 6 caracteres.'});
+        Swal.fire({ icon: 'warning', title: 'Atenção', text: 'A nova senha deve ter pelo menos 6 caracteres.' });
         return;
     }
 
@@ -2657,17 +2657,17 @@ async function updatePassword(e) {
         });
 
         if (res.ok) {
-            Swal.fire({icon: 'success', title: 'Sucesso', text: 'Senha alterada com sucesso.'});
+            Swal.fire({ icon: 'success', title: 'Sucesso', text: 'Senha alterada com sucesso.' });
             document.getElementById('pwCurrent').value = '';
             document.getElementById('pwNew').value = '';
             document.getElementById('pwConfirm').value = '';
         } else {
             const err = await res.json().catch(() => ({}));
             const errorMsg = typeof err.detail === 'string' ? err.detail : JSON.stringify(err.detail || "Erro desconhecido.");
-            Swal.fire({icon: 'error', title: 'Falha', text: "Erro: " + errorMsg});
+            Swal.fire({ icon: 'error', title: 'Falha', text: "Erro: " + errorMsg });
         }
-    } catch(err) {
-        Swal.fire({icon: 'error', title: 'Erro', text: "Erro de conexão: " + err.message});
+    } catch (err) {
+        Swal.fire({ icon: 'error', title: 'Erro', text: "Erro de conexão: " + err.message });
     } finally {
         const btn = document.querySelector('button[onclick="updatePassword()"]');
         if (btn) {
@@ -2689,10 +2689,10 @@ function filterTable(containerId, query) {
     if (!container) return;
     const table = container.querySelector('table');
     if (!table) return;
-    
+
     const term = query.toLowerCase().trim();
     const rows = table.querySelectorAll('tbody tr');
-    
+
     rows.forEach(row => {
         const textContext = row.textContent.toLowerCase();
         if (textContext.includes(term)) {
@@ -2705,13 +2705,13 @@ function filterTable(containerId, query) {
 
 async function notificarSubAdmin(id, nome) {
     if (!confirm(`Deseja enviar agora uma notificação SMS para ${nome} alertando sobre as ocorrências pendentes na secretaria dele?`)) return;
-    
+
     try {
         const res = await fetch(`${ADMIN_API}/users/secretaria-admins/${id}/notificar-pendencias`, {
             method: 'POST',
             headers: { 'Authorization': `Bearer ${getToken()}` }
         });
-        
+
         if (res.ok) {
             const data = await res.json();
             alert(`Sucesso! ${data.message} (${data.count_pending} pendências detectadas)`);
@@ -2719,7 +2719,7 @@ async function notificarSubAdmin(id, nome) {
             const err = await res.json().catch(() => ({}));
             alert("Erro ao notificar: " + (err.detail || "Falha na comunicação com o servidor."));
         }
-    } catch(e) {
+    } catch (e) {
         alert("Erro de conexão ao tentar notificar.");
     }
 }
@@ -2727,31 +2727,31 @@ async function notificarSubAdmin(id, nome) {
 // Profile Photo Upload
 async function uploadProfilePhoto(input) {
     if (!input.files || !input.files[0]) return;
-    
+
     const file = input.files[0];
     const btn = document.getElementById('btnChangePhoto');
     const originalText = btn.innerHTML;
-    
+
     btn.disabled = true;
     btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando...';
-    
+
     const formData = new FormData();
     formData.append('file', file);
-    
+
     try {
         const res = await fetch(`${API_URL}/auth/update-photo`, {
             method: 'POST',
             headers: { 'Authorization': `Bearer ${getToken()}` },
             body: formData
         });
-        
+
         if (res.ok) {
             const data = await res.json();
             // Update local user info
             const user = getUserInfo();
             user.foto_perfil = data.url;
             localStorage.setItem('user_info', JSON.stringify(user));
-            
+
             // Refresh UI
             initAdmin();
             refreshConfigUI();
@@ -2807,21 +2807,21 @@ async function updateName() {
         if (res.ok) {
             const data = await res.json();
             alert("Nome atualizado com sucesso!");
-            
+
             // Atualizar localmente no localStorage usando a chave correta 'user_info'
             const user = getUserInfo();
             if (user) {
                 user.nome = data.nome;
                 localStorage.setItem('user_info', JSON.stringify(user));
             }
-            
+
             // Refresh UI do dashboard (topo, etc)
-            initAdmin(); 
+            initAdmin();
         } else {
             const err = await res.json().catch(() => ({}));
             alert("Erro: " + (err.detail || "Não foi possível atualizar o nome. Verifique se o backend foi atualizado."));
         }
-    } catch(e) {
+    } catch (e) {
         alert("Erro de conexão: " + e.message);
     } finally {
         btn.disabled = false;
@@ -2837,19 +2837,19 @@ function toggleResetCard() {
 async function resetSystem() {
     const confirm1 = confirm("⚠️ ATENÇÃO: Isto vai APAGAR todas as ocorrências, agendamentos, respostas, chats e logs de auditoria.\n\nUsuários, admins e secretarias serão MANTIDOS.\n\nDeseja continuar?");
     if (!confirm1) return;
-    
+
     const confirm2 = prompt('Digite "ZERAR" para confirmar:');
     if (confirm2 !== 'ZERAR') {
         alert('Operação cancelada. Você precisa digitar ZERAR para confirmar.');
         return;
     }
-    
+
     try {
         const res = await fetch(`${ADMIN_API}/metrics/reset-system`, {
             method: 'POST',
             headers: { 'Authorization': `Bearer ${getToken()}` }
         });
-        
+
         if (res.ok) {
             const data = await res.json();
             alert(`✅ ${data.message}\n\nRemovidos:\n- ${data.removidos.ocorrencias} ocorrências\n- ${data.removidos.agendamentos} agendamentos\n- ${data.removidos.respostas} respostas\n- ${data.removidos.chats} chats\n- ${data.removidos.logs_auditoria} logs`);
@@ -2858,7 +2858,7 @@ async function resetSystem() {
             const err = await res.json().catch(() => ({}));
             alert('Erro: ' + (err.detail || 'Falha ao zerar o sistema.'));
         }
-    } catch(e) {
+    } catch (e) {
         alert('Erro de conexão: ' + e.message);
     }
 }
@@ -2875,19 +2875,19 @@ async function loadPerformance() {
             return;
         }
         const data = await res.json();
-        
+
         const container = document.getElementById('performanceContainer');
         if (!container) return;
-        
+
         if (data.length === 0) {
             container.innerHTML = '<p style="text-align:center; color: var(--text-muted); padding: 2rem;">Nenhuma secretaria cadastrada.</p>';
             return;
         }
-        
+
         let html = '';
         data.forEach(s => {
             const taxaColor = s.ocorrencias.taxa_resolucao >= 70 ? '#10b981' : (s.ocorrencias.taxa_resolucao >= 40 ? '#f59e0b' : '#ef4444');
-            
+
             html += `
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
                         <h4 style="margin: 0;">${s.nome}</h4>
@@ -2936,13 +2936,13 @@ async function loadPerformance() {
                 </div>
             `;
         });
-        
+
         // Totais gerais
         const totalOc = data.reduce((sum, s) => sum + s.ocorrencias.total, 0);
         const totalAg = data.reduce((sum, s) => sum + s.agendamentos.total, 0);
         const totalResolvidas = data.reduce((sum, s) => sum + s.ocorrencias.resolvidas, 0);
         const taxaGeral = totalOc > 0 ? Math.round(totalResolvidas / totalOc * 100) : 0;
-        
+
         const resumo = `
             <div class="stat-card" style="margin-bottom: 1.5rem; background: linear-gradient(135deg, #1e293b, #334155); color: white;">
                 <h4 style="color: #94a3b8; margin-bottom: 1rem;"><i class="fa-solid fa-chart-pie"></i> Resumo Geral</h4>
@@ -2966,9 +2966,9 @@ async function loadPerformance() {
                 </div>
             </div>
         `;
-        
+
         container.innerHTML = resumo + html;
-    } catch(e) {
+    } catch (e) {
         console.error('Erro ao carregar contabilidade:', e);
     }
 }
@@ -2976,7 +2976,7 @@ async function loadPerformance() {
 function openAdminMap(lat, lng, titulo) {
     document.getElementById('modalViewMap').style.display = 'flex';
     document.getElementById('mapModalTitle').innerText = 'Localização: ' + decodeURIComponent(titulo);
-    
+
     const pos = [parseFloat(lat), parseFloat(lng)];
 
     setTimeout(() => {
@@ -3191,17 +3191,17 @@ async function imprimirContabilidadeGeral() {
             alert("Por favor, permita popups para gerar a impressão.");
             return;
         }
-        
+
         let secretariasHtml = '';
-        
+
         secretarias.forEach(sec => {
             const secOcs = ocorrencias.filter(o => parseInt(o.secretaria_id) === parseInt(sec.id));
             const secAgs = agendamentos.filter(a => parseInt(a.secretaria_id) === parseInt(sec.id));
-            
+
             if (secOcs.length === 0 && secAgs.length === 0) {
                 return; // Omit empty ones for cleaner output
             }
-            
+
             secretariasHtml += `
                 <div style="page-break-inside: avoid; border-bottom: 2px dashed #cbd5e1; padding-bottom: 30px; margin-bottom: 40px;">
                     <h2 style="color: #1e3a8a; border-bottom: 2px solid #3b82f6; padding-bottom: 8px; text-transform: uppercase; font-size: 1.4rem; margin-top: 20px;">
@@ -3390,24 +3390,24 @@ async function handleConcursosUpload(e) {
     const concurso = document.getElementById('uploadConcursoSelect').value;
     const tipoDoc = document.getElementById('uploadTipoDoc').value;
     const fileInput = document.getElementById('uploadFileDoc');
-    
+
     if (fileInput.files.length === 0) {
         alert("Por favor, selecione um arquivo.");
         return;
     }
-    
+
     const file = fileInput.files[0];
     const formData = new FormData();
     formData.append("concurso", concurso);
     formData.append("tipo_documento", tipoDoc);
     formData.append("arquivo", file);
-    
+
     try {
         const btn = e.target.querySelector('button[type="submit"]');
         const originalText = btn.innerHTML;
         btn.disabled = true;
         btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Enviando...`;
-        
+
         const res = await fetch(`${API_URL}/agendamentos/concursos/documentos`, {
             method: 'POST',
             headers: {
@@ -3415,10 +3415,10 @@ async function handleConcursosUpload(e) {
             },
             body: formData
         });
-        
+
         btn.disabled = false;
         btn.innerHTML = originalText;
-        
+
         if (res.ok) {
             alert("Documento enviado e atualizado com sucesso!");
             fileInput.value = '';
@@ -3441,21 +3441,21 @@ async function imprimirResumoCamisas() {
                 'Authorization': `Bearer ${getToken()}`
             }
         });
-        
+
         if (!res.ok) {
             const err = await res.json();
             alert("Erro ao buscar dados de camisas: " + (err.detail || "Erro de permissão ou conexão."));
             return;
         }
-        
+
         const data = await res.json();
-        
+
         const printWindow = window.open('', '_blank');
         if (!printWindow) {
             alert("Pop-up bloqueado. Por favor, permita pop-ups para este site para abrir a impressão.");
             return;
         }
-        
+
         printWindow.document.write(`
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -3733,11 +3733,10 @@ async function imprimirResumoCamisas() {
         </div>
         <div class="summary-row" style="border-top: 2px solid #7c3aed; padding-top: 1rem; margin-top: 0.5rem;">
             <span style="font-size: 1.1rem; font-weight: bold; color: #7c3aed;">TOTAL CONSOLIDADO DE CAMISAS</span>
-            <strong style="font-size: 1.4rem; color: #7c3aed;">${
-                data.inscritos_camisas.P + data.parceiros_camisas.P +
-                data.inscritos_camisas.M + data.parceiros_camisas.M +
-                data.inscritos_camisas.G + data.parceiros_camisas.G +
-                data.inscritos_camisas.GG + data.parceiros_camisas.GG
+            <strong style="font-size: 1.4rem; color: #7c3aed;">${data.inscritos_camisas.P + data.parceiros_camisas.P +
+            data.inscritos_camisas.M + data.parceiros_camisas.M +
+            data.inscritos_camisas.G + data.parceiros_camisas.G +
+            data.inscritos_camisas.GG + data.parceiros_camisas.GG
             } unidades</strong>
         </div>
     </div>
@@ -3786,7 +3785,7 @@ async function loadAvisosAdmin() {
         });
         if (!res.ok) throw new Error("Erro ao buscar avisos");
         const data = await res.json();
-        
+
         if (data.length === 0) {
             container.innerHTML = '<div class="stat-card" style="text-align: center; color: var(--text-muted);"><p>Nenhum aviso ativo no momento.</p></div>';
             return;
@@ -3931,7 +3930,7 @@ async function createAviso(e) {
     const titulo = document.getElementById('avisoTitulo').value;
     const tipo = document.getElementById('avisoTipo').value;
     const mensagem = document.getElementById('avisoMensagem').value;
-    
+
     const btn = e.target.querySelector('button[type="submit"]');
     const originalText = btn.innerHTML;
     btn.disabled = true;
@@ -3957,7 +3956,7 @@ async function createAviso(e) {
         }
     } catch (err) {
         console.error(err);
-        Swal.fire({icon: 'error', title: 'Erro', text: 'Erro de conexão.'});
+        Swal.fire({ icon: 'error', title: 'Erro', text: 'Erro de conexão.' });
     } finally {
         btn.disabled = false;
         btn.innerHTML = originalText;
@@ -3967,7 +3966,7 @@ async function createAviso(e) {
 async function enviarMensagemAvulsa(e) {
     e.preventDefault();
     const mensagem = document.getElementById('textoMensagemAvulsa').value;
-    
+
     const btn = e.target.querySelector('button[type="submit"]');
     const originalText = btn.innerHTML;
     btn.disabled = true;
@@ -3986,7 +3985,7 @@ async function enviarMensagemAvulsa(e) {
         if (res.ok) {
             closeModal('modalMensagemAvulsa');
             document.getElementById('formMensagemAvulsa').reset();
-            Swal.fire({icon: 'success', title: 'Sucesso', text: 'O disparo da mensagem foi iniciado em background!'});
+            Swal.fire({ icon: 'success', title: 'Sucesso', text: 'O disparo da mensagem foi iniciado em background!' });
             loadAvisosAdmin();
         } else {
             const err = await res.json();
@@ -3994,7 +3993,7 @@ async function enviarMensagemAvulsa(e) {
         }
     } catch (err) {
         console.error(err);
-        Swal.fire({icon: 'error', title: 'Erro', text: 'Erro de conexão.'});
+        Swal.fire({ icon: 'error', title: 'Erro', text: 'Erro de conexão.' });
     } finally {
         btn.disabled = false;
         btn.innerHTML = originalText;
@@ -4002,8 +4001,8 @@ async function enviarMensagemAvulsa(e) {
 }
 
 async function deleteAviso(id) {
-    if(!confirm("Tem certeza que deseja remover este aviso? Ele sumirá do painel dos cidadãos.")) return;
-    
+    if (!confirm("Tem certeza que deseja remover este aviso? Ele sumirá do painel dos cidadãos.")) return;
+
     try {
         const res = await fetch(`${API_URL}/avisos/${id}`, {
             method: 'DELETE',
@@ -4016,21 +4015,21 @@ async function deleteAviso(id) {
         }
     } catch (e) {
         console.error(e);
-        Swal.fire({icon: 'error', title: 'Erro', text: 'Erro de conexão.'});
+        Swal.fire({ icon: 'error', title: 'Erro', text: 'Erro de conexão.' });
     }
 }
 
 
-window.verDetalhesInscricao = function(id) {
+window.verDetalhesInscricao = function (id) {
     const a = window.todasInscricoes ? window.todasInscricoes.find(i => i.id == id) : null;
     if (!a) return;
-    
+
     let html = '<div style="text-align: left; font-size: 0.9rem;">';
     html += '<p><strong>Inscrito:</strong> ' + (a.usuario_nome || 'N/A') + '</p>';
     html += '<p><strong>Protocolo:</strong> ' + (a.protocolo || a.id) + '</p>';
     html += '<p><strong>Assunto:</strong> ' + (a.assunto || 'N/A') + '</p>';
     if (a.motivo) html += '<p><strong>Motivo/Dados Extra:</strong><br>' + a.motivo.replace(/\n/g, '<br>') + '</p>';
-    
+
     html += '<hr><p><strong>Anexos/Fotos:</strong></p>';
     if (a.anexo) {
         const files = a.anexo.split(',');
@@ -4049,7 +4048,7 @@ window.verDetalhesInscricao = function(id) {
         html += '<p style="color: #ef4444; font-weight: bold;">Nenhuma foto ou documento foi anexado nesta inscrição! O usuário provavelmente se inscreveu antes da trava obrigatória de fotos.</p>';
     }
     html += '</div>';
-    
+
     Swal.fire({
         title: 'Detalhes da Inscrição',
         html: html,
@@ -4058,12 +4057,12 @@ window.verDetalhesInscricao = function(id) {
     });
 };
 
-window.imprimirDocumentacao = function(id) {
+window.imprimirDocumentacao = function (id) {
     const a = window.todasInscricoes ? window.todasInscricoes.find(i => i.id == id) : null;
     if (!a) return;
-    
+
     if (!a.anexo) {
-        Swal.fire({icon: 'warning', title: 'Sem Documentos', text: 'Esta inscrição não possui nenhuma foto ou documento anexado para impressão.'});
+        Swal.fire({ icon: 'warning', title: 'Sem Documentos', text: 'Esta inscrição não possui nenhuma foto ou documento anexado para impressão.' });
         return;
     }
 
@@ -4083,7 +4082,7 @@ window.imprimirDocumentacao = function(id) {
             <h1>Documentação Anexada - ${a.usuario_nome}</h1>
             <p style="margin-bottom: 30px;"><strong>Protocolo:</strong> ${a.protocolo || a.id}</p>
     `);
-    
+
     const files = a.anexo.split(',');
     let hasImages = false;
     files.forEach(f => {
@@ -4117,9 +4116,9 @@ window.imprimirDocumentacao = function(id) {
 async function loadPasswordResets() {
     const container = document.getElementById('passwordResetsTableContainer');
     const counter = document.getElementById('totalResetsCounter');
-    
+
     if (!container || !counter) return;
-    
+
     container.innerHTML = '<div style="text-align:center; padding:2rem;"><i class="fa-solid fa-spinner fa-spin fa-2x" style="color:var(--primary)"></i></div>';
 
     try {
@@ -4130,7 +4129,7 @@ async function loadPasswordResets() {
         if (!res.ok) throw new Error("Erro ao carregar recuperações de senha");
 
         const data = await res.json();
-        
+
         counter.textContent = data.length;
 
         if (data.length === 0) {
@@ -4156,13 +4155,13 @@ async function loadPasswordResets() {
 
         data.forEach(log => {
             const dateStr = new Date(log.data_solicitacao).toLocaleString('pt-BR');
-            const statusBadge = log.sucesso === 1 
-                ? '<span class="badge" style="background:#d1fae5; color:#065f46;"><i class="fa-solid fa-check"></i> Entregue</span>' 
+            const statusBadge = log.sucesso === 1
+                ? '<span class="badge" style="background:#d1fae5; color:#065f46;"><i class="fa-solid fa-check"></i> Entregue</span>'
                 : '<span class="badge" style="background:#fee2e2; color:#991b1b;"><i class="fa-solid fa-xmark"></i> Falha</span>';
-            const metodoBadge = log.metodo === 'sms' 
-                ? '<span class="badge bg-blue-100 text-blue-800"><i class="fa-solid fa-mobile-screen"></i> SMS</span>' 
+            const metodoBadge = log.metodo === 'sms'
+                ? '<span class="badge bg-blue-100 text-blue-800"><i class="fa-solid fa-mobile-screen"></i> SMS</span>'
                 : '<span class="badge" style="background:#f3f4f6; color:#374151;"><i class="fa-solid fa-envelope"></i> Email</span>';
-                
+
             html += `
                 <tr style="border-bottom: 1px solid var(--border); transition: background 0.2s;">
                     <td style="padding: 1rem; color: var(--text-secondary);">${dateStr}</td>
@@ -4192,9 +4191,9 @@ async function verHistoricoAviso(aviso_id) {
         const res = await fetch(`${API_URL}/avisos/${aviso_id}/historico`, {
             headers: { 'Authorization': `Bearer ${getToken()}` }
         });
-        
+
         if (!res.ok) throw new Error("Erro ao carregar histórico");
-        
+
         const data = await res.json();
         if (data.length === 0) {
             tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 15px;">Nenhum SMS enviado para este aviso.</td></tr>';
@@ -4203,7 +4202,7 @@ async function verHistoricoAviso(aviso_id) {
 
         let html = '';
         data.forEach(log => {
-            const statusBadge = log.sucesso === 1 
+            const statusBadge = log.sucesso === 1
                 ? '<span style="background: #e6fffa; color: #047481; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 0.75rem;"><i class="fa-solid fa-check"></i> Enviado</span>'
                 : '<span style="background: #fff5f5; color: #e53e3e; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 0.75rem;"><i class="fa-solid fa-xmark"></i> Falha</span>';
 
@@ -4226,42 +4225,6 @@ async function verHistoricoAviso(aviso_id) {
     }
 }
 
-async function adminChangePassword(e) {
-    e.preventDefault();
-    const nova = document.getElementById("adminNovaSenha").value;
-    const confirma = document.getElementById("adminConfirmaSenha").value;
-    
-    if (nova !== confirma) {
-        Swal.fire("Erro", "As senhas no coincidem.", "error");
-        return;
-    }
-    if (nova.length < 6) {
-        Swal.fire("Erro", "A senha deve ter pelo menos 6 caracteres.", "error");
-        return;
-    }
-    
-    try {
-        const res = await fetch(`${API_URL}/auth/change-password`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "Authorization": `Bearer ${getToken()}`
-            },
-            body: JSON.stringify({ password: nova })
-        });
-        
-        if (res.ok) {
-            Swal.fire("Sucesso", "Sua senha foi alterada com sucesso!", "success");
-            document.getElementById("formAlterarSenha").reset();
-        } else {
-            const data = await res.json().catch(() => ({}));
-            Swal.fire("Erro", data.detail || "Erro ao alterar a senha", "error");
-        }
-    } catch(err) {
-        Swal.fire("Erro de Conexo", "No foi possvel conectar ao servidor.", "error");
-    }
-}
-
 
 async function loadPanicoRequests() {
     loadPanicoAlerts(); // Carregar os alertas junto com as solicitacoes
@@ -4281,21 +4244,21 @@ async function loadPanicoRequests() {
                 if (totalPanicoCounter) totalPanicoCounter.innerText = "0";
                 return;
             }
-            
+
             let html = "";
             let authorizedCount = 0;
             data.forEach(u => {
                 const isPending = u.status === 2;
                 if (!isPending) authorizedCount++;
-                const statusBadge = isPending 
+                const statusBadge = isPending
                     ? `<span style="background: #fef3c7; color: #92400e; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem;">Pendente</span>`
                     : `<span style="background: #dcfce7; color: #166534; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem;">Autorizado</span>`;
-                
+
                 const actionBtn = isPending
                     ? `<button class="btn btn-primary" style="background: #16a34a; border-color: #16a34a; padding: 5px 10px; font-size: 0.8rem;" onclick="authorizePanicoRequest(${u.id}, true)">Aprovar</button>
                        <button class="btn btn-outline" style="color: #ef4444; border-color: #ef4444; padding: 5px 10px; font-size: 0.8rem;" onclick="authorizePanicoRequest(${u.id}, false)">Negar</button>`
                     : `<button class="btn btn-outline" style="color: #ef4444; border-color: #ef4444; padding: 5px 10px; font-size: 0.8rem;" onclick="authorizePanicoRequest(${u.id}, false)">Revogar Acesso</button>`;
-                
+
                 html += `<tr>
                     <td>${u.nome}<br><small style="color:gray;">${u.cpf || ""}</small></td>
                     <td>${u.telefone || "No informado"}</td>
@@ -4307,7 +4270,7 @@ async function loadPanicoRequests() {
             const totalPanicoCounter = document.getElementById("totalPanicoCounter");
             if (totalPanicoCounter) totalPanicoCounter.innerText = authorizedCount;
         } else {
-            const err = await res.json().catch(()=>({}));
+            const err = await res.json().catch(() => ({}));
             tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; padding: 20px; color: red;">${err.detail || "Erro ao carregar"}</td></tr>`;
         }
     } catch (e) {
@@ -4331,20 +4294,20 @@ async function loadPanicoAlerts() {
                 tbody.innerHTML = "<tr><td colspan=\"4\" style=\"text-align: center; padding: 25px; color: var(--text-muted);\"><i class=\"fa-solid fa-shield-check\" style=\"font-size: 2rem; color: #10b981; display: block; margin-bottom: 8px;\"></i>Nenhum alerta de socorro registrado no momento.</td></tr>";
                 return;
             }
-            
+
             let html = "";
             data.forEach(a => {
                 let dateStr = 'Desconhecido';
                 if (a.data_hora) {
                     dateStr = a.data_hora.includes('/') ? a.data_hora : new Date(a.data_hora).toLocaleString('pt-BR');
                 }
-                
+
                 const mapsUrl = (a.latitude && a.longitude)
                     ? `https://maps.google.com/?q=${a.latitude},${a.longitude}`
                     : `https://maps.google.com/?q=${encodeURIComponent(a.endereco || 'Colonia Leopoldina AL')}`;
 
-                const protoBadge = a.protocolo && a.protocolo !== 'N/A' 
-                    ? `<span style="font-size:0.75rem; background:#fee2e2; color:#ef4444; padding:2px 6px; border-radius:4px; font-weight:bold; margin-left:4px;">${a.protocolo}</span>` 
+                const protoBadge = a.protocolo && a.protocolo !== 'N/A'
+                    ? `<span style="font-size:0.75rem; background:#fee2e2; color:#ef4444; padding:2px 6px; border-radius:4px; font-weight:bold; margin-left:4px;">${a.protocolo}</span>`
                     : '';
 
                 html += `<tr>
@@ -4378,7 +4341,7 @@ async function loadPanicoAlerts() {
     }
 }
 
-window.imprimirRelatorioPanico = async function() {
+window.imprimirRelatorioPanico = async function () {
     try {
         const res = await fetch(`${API_URL}/panico/alerts`, {
             headers: { "Authorization": `Bearer ${getToken()}` }
@@ -4387,9 +4350,9 @@ window.imprimirRelatorioPanico = async function() {
             alert("Erro ao buscar dados do botão do pânico.");
             return;
         }
-        
+
         const data = await res.json();
-        
+
         const printWindow = window.open('', '_blank');
         if (!printWindow) {
             alert("Por favor, permita popups para gerar a impressão.");
@@ -4412,14 +4375,14 @@ window.imprimirRelatorioPanico = async function() {
                     </thead>
                     <tbody>
                         ${data.map(a => {
-                            const dateStr = a.data_hora ? new Date(a.data_hora).toLocaleString('pt-BR') : 'Desconhecido';
-                            return `<tr>
+                const dateStr = a.data_hora ? new Date(a.data_hora).toLocaleString('pt-BR') : 'Desconhecido';
+                return `<tr>
                                 <td><strong>${a.nome}</strong><br><small style="color: #64748b;">Tel: ${a.telefone || "Não informado"}</small></td>
                                 <td><span style="color: #ef4444; font-weight: bold;">${dateStr}</span></td>
                                 <td>${a.endereco || "Não informado"}</td>
                                 <td>${a.ponto_referencia || "Não informado"}</td>
                             </tr>`;
-                        }).join('')}
+            }).join('')}
                     </tbody>
                 </table>
             `;
@@ -4476,19 +4439,19 @@ window.imprimirRelatorioPanico = async function() {
 
 async function authorizePanicoRequest(userId, authorize) {
     if (!confirm(authorize ? "Tem certeza que deseja AUTORIZAR este cidado?" : "Tem certeza que deseja NEGAR/REVOGAR o acesso deste cidado?")) return;
-    
+
     try {
         const res = await fetch(`${API_URL}/panico/authorize`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json", "Authorization": `Bearer ${getToken()}` },
             body: JSON.stringify({ user_id: userId, authorize: authorize })
         });
-        
+
         if (res.ok) {
             Swal.fire("Sucesso", "Status atualizado.", "success");
             loadPanicoRequests();
         } else {
-            const err = await res.json().catch(()=>({}));
+            const err = await res.json().catch(() => ({}));
             Swal.fire("Erro", err.detail || "No foi possvel atualizar o status.", "error");
         }
     } catch (e) {
@@ -4502,7 +4465,7 @@ async function addPanicoUser() {
     const cpf = document.getElementById('addPanicoCPF').value.trim();
     const telefone = document.getElementById('addPanicoTelefone').value.trim();
     const endereco = document.getElementById('addPanicoEndereco').value.trim();
-    
+
     if (!nome || !cpf || !telefone || !endereco) {
         Swal.fire("Erro", "Preencha todos os campos do cidadão.", "error");
         return;
@@ -4512,14 +4475,14 @@ async function addPanicoUser() {
         const res = await fetch(`${API_URL}/panico/add_user`, {
             method: "POST",
             headers: { "Content-Type": "application/json", "Authorization": `Bearer ${getToken()}` },
-            body: JSON.stringify({ 
+            body: JSON.stringify({
                 nome: nome,
                 cpf: cpf,
                 telefone: telefone,
                 endereco: endereco
             })
         });
-        
+
         if (res.ok) {
             Swal.fire("Sucesso", "Cidadão adicionado ao Botão de Pânico com sucesso!", "success");
             document.getElementById('addPanicoNome').value = '';
@@ -4528,7 +4491,7 @@ async function addPanicoUser() {
             document.getElementById('addPanicoEndereco').value = '';
             loadPanicoRequests();
         } else {
-            const err = await res.json().catch(()=>({}));
+            const err = await res.json().catch(() => ({}));
             Swal.fire("Erro", err.detail || "Não foi possível cadastrar o usuário.", "error");
         }
     } catch (e) {
@@ -4585,34 +4548,34 @@ function imprimirFichaPolicial(id) {
     const horaFato = document.getElementById('fp_hora_fato')?.value || '';
     const horaRegistro = document.getElementById('fp_hora_registro')?.value || '';
     const tipo = document.querySelector('input[name="fp_tipo_ocorrencia"]:checked')?.value || document.getElementById('fp_tipo_ocorrencia_outro')?.value || '';
-    
+
     const vitimaNome = document.getElementById('fp_vitima_nome')?.value || '';
     const vitimaCPF = document.getElementById('fp_vitima_cpf_rg')?.value || '';
     const vitimaData = document.getElementById('fp_vitima_data_nascimento')?.value || '';
     const vitimaEnd = document.getElementById('fp_vitima_endereco')?.value || '';
     const vitimaTel = document.getElementById('fp_vitima_telefone')?.value || '';
-    
+
     const suspeitoNome = document.getElementById('fp_suspeito_nome')?.value || '';
     const suspeitoApelido = document.getElementById('fp_suspeito_apelido')?.value || '';
     const suspeitoCPF = document.getElementById('fp_suspeito_cpf_rg')?.value || '';
     const suspeitoData = document.getElementById('fp_suspeito_data_nascimento')?.value || '';
     const suspeitoEnd = document.getElementById('fp_suspeito_endereco')?.value || '';
     const suspeitoCarac = document.getElementById('fp_suspeito_caracteristicas')?.value || '';
-    
+
     const objetos = document.getElementById('fp_objetos_envolvidos')?.value || '';
     const desc = document.getElementById('fp_descricao_detalhada')?.value || '';
-    
+
     const algemas = document.getElementById('fp_uso_algemas')?.value || '';
     const algemasJust = document.getElementById('fp_uso_algemas_justificativa')?.value || '';
     const forca = document.getElementById('fp_emprego_forca')?.value || '';
     const forcaTipo = document.getElementById('fp_emprego_forca_tipo')?.value || '';
     const forcaJust = document.getElementById('fp_emprego_forca_justificativa')?.value || '';
-    
+
     const providencias = document.getElementById('fp_providencias_gcm')?.value || '';
     const agentes = document.getElementById('fp_agentes_envolvidos')?.value || '';
     const viatura = document.getElementById('fp_viatura')?.value || '';
     const encaminhamento = document.getElementById('fp_encaminhamento')?.value || '';
-    
+
     const resp = document.getElementById('fp_agente_responsavel')?.value || '';
     const cmd = document.getElementById('fp_comandante_geral')?.value || '';
 
@@ -4990,10 +4953,10 @@ function startSecurityRealtime() {
     if (securityRealtimeInterval) clearInterval(securityRealtimeInterval);
     securityRealtimePaused = false;
     updateSecurityRealtimeButtonUI();
-    
+
     // Initial fetch
     loadSecurityDashboardData();
-    
+
     // Poll every 4 seconds
     securityRealtimeInterval = setInterval(() => {
         if (!securityRealtimePaused) {
@@ -5012,7 +4975,7 @@ function stopSecurityRealtime() {
 function toggleSecurityRealtime() {
     securityRealtimePaused = !securityRealtimePaused;
     updateSecurityRealtimeButtonUI();
-    
+
     if (!securityRealtimePaused) {
         loadSecurityDashboardData();
     }
@@ -5021,9 +4984,9 @@ function toggleSecurityRealtime() {
 function updateSecurityRealtimeButtonUI() {
     const btn = document.getElementById('btnToggleRealtime');
     const badge = document.getElementById('securityLiveBadge');
-    
+
     if (!btn) return;
-    
+
     if (securityRealtimePaused) {
         btn.innerHTML = '<i class="fa-solid fa-play"></i> Retomar Tempo Real';
         btn.classList.add('btn-primary');
@@ -5055,41 +5018,41 @@ let securityAttackPoints = [];
 async function loadSecurityDashboardData(isBackground = false) {
     const role = (currentRole || '').toLowerCase().trim();
     if (role && role !== 'admin') return;
-    
+
     try {
         const token = getToken();
         if (!token) return;
-        
+
         const res = await fetch(`${ADMIN_API}/metrics/security-dashboard`, {
             headers: { 'Authorization': `Bearer ${token}` }
         });
-        
+
         if (!res.ok) {
             if (!isBackground) {
                 console.error("Falha ao carregar métricas de segurança:", res.status);
             }
             return;
         }
-        
+
         const data = await res.json();
-        
+
         // Atualiza os Cards Principais
         const elTotalBloqueios = document.getElementById('secTotalBloqueios');
         const elTotalIPs = document.getElementById('secTotalIPs');
         const elContasBloqueadas = document.getElementById('secContasBloqueadas');
         const elStatusFirewall = document.getElementById('secStatusFirewall');
         const elUltimaVerificacao = document.getElementById('secUltimaVerificacao');
-        
+
         if (elTotalBloqueios) elTotalBloqueios.innerText = data.total_bloqueios || 0;
         if (elTotalIPs) elTotalIPs.innerText = data.total_ips_unicos || 0;
         if (elContasBloqueadas) elContasBloqueadas.innerText = data.contas_bloqueadas_count || 0;
         if (elStatusFirewall) elStatusFirewall.innerText = data.status_firewall || 'ATIVO 🟢';
         if (elUltimaVerificacao) elUltimaVerificacao.innerText = `Atualizado: ${data.atualizado_em || new Date().toLocaleTimeString()}`;
-        
+
         // Atualiza Tabela de Contas Bloqueadas
         const secContasContainer = document.getElementById('secContasBloqueadasContainer');
         const secContasBody = document.getElementById('secContasBloqueadasBody');
-        
+
         if (secContasContainer && secContasBody) {
             if (data.contas_bloqueadas && data.contas_bloqueadas.length > 0) {
                 secContasContainer.style.display = 'block';
@@ -5108,15 +5071,15 @@ async function loadSecurityDashboardData(isBackground = false) {
                 secContasBody.innerHTML = '';
             }
         }
-        
+
         // Atualiza o Mapa de Calor de Ataques
         securityAttackPoints = data.heatmap_points || [];
         initOrUpdateSecurityAttackMap(securityAttackPoints);
-        
+
         // Cacheia e renderiza a tabela de logs
         cachedSecurityLogs = data.logs || [];
         renderSecurityLogsTable(cachedSecurityLogs);
-        
+
     } catch (err) {
         console.error("Erro ao carregar dados do painel de segurança:", err);
     }
@@ -5125,7 +5088,7 @@ async function loadSecurityDashboardData(isBackground = false) {
 function initOrUpdateSecurityAttackMap(points) {
     const mapDiv = document.getElementById('securityAttackHeatmap');
     if (!mapDiv) return;
-    
+
     if (!securityAttackMap) {
         securityAttackMap = L.map('securityAttackHeatmap').setView([-8.9167, -35.7167], 6);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -5133,13 +5096,13 @@ function initOrUpdateSecurityAttackMap(points) {
         }).addTo(securityAttackMap);
         securityMarkersGroup = L.layerGroup().addTo(securityAttackMap);
     }
-    
+
     // Atualiza contador no topo do card
     const pointsBadge = document.getElementById('secMapPointsCount');
     if (pointsBadge) {
         pointsBadge.innerText = `${points.length} Focos de Ataque Mapeados`;
     }
-    
+
     // Limpa camada de calor anterior e marcadores
     if (securityHeatLayer) {
         securityAttackMap.removeLayer(securityHeatLayer);
@@ -5148,7 +5111,7 @@ function initOrUpdateSecurityAttackMap(points) {
     if (securityMarkersGroup) {
         securityMarkersGroup.clearLayers();
     }
-    
+
     if (points && points.length > 0) {
         // Camada de Calor (Heatmap)
         const heatData = points.map(p => [p.lat, p.lng, (p.intensity || 1) * 2.5]);
@@ -5158,13 +5121,13 @@ function initOrUpdateSecurityAttackMap(points) {
             maxZoom: 16,
             gradient: { 0.2: '#3b82f6', 0.5: '#f59e0b', 0.8: '#ef4444', 1.0: '#991b1b' }
         }).addTo(securityAttackMap);
-        
+
         // Marcadores pulsantes para cada foco de ataque
         const markerBounds = [];
         points.forEach((p, index) => {
             if (p.lat && p.lng) {
                 markerBounds.push([p.lat, p.lng]);
-                
+
                 const marker = L.circleMarker([p.lat, p.lng], {
                     radius: 7,
                     fillColor: '#ef4444',
@@ -5173,7 +5136,7 @@ function initOrUpdateSecurityAttackMap(points) {
                     opacity: 1,
                     fillOpacity: 0.85
                 });
-                
+
                 marker.bindPopup(`
                     <div style="font-family: Inter, sans-serif; font-size: 0.85rem; min-width: 200px; padding: 4px;">
                         <strong style="color: #ef4444; font-size: 0.95rem; display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
@@ -5189,21 +5152,21 @@ function initOrUpdateSecurityAttackMap(points) {
                         </div>
                     </div>
                 `);
-                
+
                 securityMarkersGroup.addLayer(marker);
             }
         });
-        
+
         // Ajustar zoom inicial suave se for o primeiro carregamento
         if (markerBounds.length > 0 && !securityAttackMap._hasInitialBounds) {
             try {
                 const group = new L.featureGroup(points.map(p => L.marker([p.lat, p.lng])));
                 securityAttackMap.fitBounds(group.getBounds(), { padding: [40, 40], maxZoom: 14 });
                 securityAttackMap._hasInitialBounds = true;
-            } catch(e) {}
+            } catch (e) { }
         }
     }
-    
+
     setTimeout(() => {
         if (securityAttackMap) securityAttackMap.invalidateSize();
     }, 200);
@@ -5216,22 +5179,22 @@ function centerSecurityAttackMap() {
             const group = new L.featureGroup(securityAttackPoints.map(p => L.marker([p.lat, p.lng])));
             securityAttackMap.fitBounds(group.getBounds(), { padding: [40, 40], maxZoom: 14 });
             return;
-        } catch(e) {}
+        } catch (e) { }
     }
     securityAttackMap.setView([-8.9167, -35.7167], 7);
 }
 
 function focusSecurityAttackPoint(lat, lng, ip, attackType) {
     if (!securityAttackMap) return;
-    
+
     // Rola a tela até o mapa
     const mapDiv = document.getElementById('securityAttackHeatmap');
     if (mapDiv) {
         mapDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
-    
+
     securityAttackMap.flyTo([lat, lng], 14, { duration: 1.2 });
-    
+
     setTimeout(() => {
         L.popup()
             .setLatLng([lat, lng])
@@ -5250,7 +5213,7 @@ function focusSecurityAttackPoint(lat, lng, ip, attackType) {
 function renderSecurityLogsTable(logs) {
     const tbody = document.getElementById('securityLogsTableBody');
     if (!tbody) return;
-    
+
     if (!logs || logs.length === 0) {
         tbody.innerHTML = `
             <tr>
@@ -5262,12 +5225,12 @@ function renderSecurityLogsTable(logs) {
         `;
         return;
     }
-    
+
     tbody.innerHTML = logs.map(log => {
         let badgeColor = '#ef4444';
         let badgeBg = 'rgba(239, 68, 68, 0.1)';
         let attackIcon = 'fa-ban';
-        
+
         const tipoLower = (log.tipo_ataque || '').toLowerCase();
         if (tipoLower.includes('sql') || tipoLower.includes('xss')) {
             badgeColor = '#dc2626';
@@ -5283,16 +5246,16 @@ function renderSecurityLogsTable(logs) {
             badgeBg = 'rgba(59, 130, 246, 0.1)';
             attackIcon = 'fa-vial';
         }
-        
-        const smsBadge = log.alerta_sms_enviado 
+
+        const smsBadge = log.alerta_sms_enviado
             ? `<span class="badge" style="background:#10b981; color:white;"><i class="fa-solid fa-check"></i> Enviado</span>`
             : `<span class="badge" style="background:var(--border); color:var(--text-muted);">Não disparado</span>`;
-            
+
         const lat = log.lat || -8.9167;
         const lng = log.lng || -35.7167;
         const coordsText = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
         const locationText = log.localizacao || 'Brasil';
-        
+
         return `
             <tr>
                 <td style="white-space:nowrap; font-size: 0.85rem;">
@@ -5519,7 +5482,7 @@ function renderBackupsStats(stats) {
         if (elUltimaData) elUltimaData.innerText = ultimo.data || "Nenhum";
         if (elUltimoStatus) {
             const isOk = (ultimo.status || '').toLowerCase() === 'concluido';
-            elUltimoStatus.innerHTML = isOk 
+            elUltimoStatus.innerHTML = isOk
                 ? `<span style="color:#10b981; font-weight:600;"><i class="fa-solid fa-check-circle"></i> Concluído com Sucesso</span>`
                 : `<span style="color:#ef4444; font-weight:600;"><i class="fa-solid fa-triangle-exclamation"></i> Falha no Backup</span>`;
         }
@@ -5556,15 +5519,15 @@ function renderBackupsTable(backups) {
     let html = '';
     backups.forEach(b => {
         const isOk = (b.status || '').toLowerCase() === 'concluido';
-        const statusBadge = isOk 
+        const statusBadge = isOk
             ? `<span class="badge" style="background:#dcfce7; color:#166534; padding:4px 8px; border-radius:6px; font-weight:600;"><i class="fa-solid fa-check"></i> Sucesso</span>`
             : `<span class="badge" style="background:#fee2e2; color:#991b1b; padding:4px 8px; border-radius:6px; font-weight:600;"><i class="fa-solid fa-times"></i> Erro</span>`;
 
-        const tipoLabel = (b.tipo_execucao === 'agendado_semanal' || b.tipo_execucao === 'agendado_diario') 
+        const tipoLabel = (b.tipo_execucao === 'agendado_semanal' || b.tipo_execucao === 'agendado_diario')
             ? `<span style="background:rgba(59, 130, 246, 0.1); color:#3b82f6; padding:3px 8px; border-radius:4px; font-size:0.8rem; font-weight:600;"><i class="fa-solid fa-clock"></i> Automático Semanal</span>`
             : `<span style="background:rgba(139, 92, 246, 0.1); color:#8b5cf6; padding:3px 8px; border-radius:4px; font-size:0.8rem; font-weight:600;"><i class="fa-solid fa-hand"></i> Manual (Painel)</span>`;
 
-        const smsBadge = b.sms_enviado 
+        const smsBadge = b.sms_enviado
             ? `<span title="${b.sms_status || 'SMS enviado ao Admin'}" style="color:#10b981; font-size:0.85rem; display:inline-flex; align-items:center; gap:4px;"><i class="fa-solid fa-circle-check"></i> Enviado</span>`
             : `<span title="${b.sms_status || 'Não enviado'}" style="color:#f59e0b; font-size:0.85rem; display:inline-flex; align-items:center; gap:4px;"><i class="fa-solid fa-clock"></i> Pendente</span>`;
 
@@ -5712,7 +5675,7 @@ async function downloadBackupFile(backupId, filename) {
 function verDetalhesBackup(detalhesEncoded, arquivoNome, criadoEm, totalReg, tamanhoKb) {
     try {
         const detalhes = JSON.parse(decodeURIComponent(detalhesEncoded));
-        
+
         let tabelasHtml = '';
         const labelsMap = {
             usuarios: 'Cidadãos Cadastrados',
@@ -5779,7 +5742,7 @@ function imprimirRelatorioGeralBackupsPDF() {
             const statusStr = isOk ? 'SUCESSO / ÍNTEGRO' : 'ERRO';
             const tipoStr = (b.tipo_execucao === 'agendado_semanal' || b.tipo_execucao === 'agendado_diario') ? 'Automático Semanal (Dom 03:00)' : 'Manual (Painel)';
             const smsStr = b.sms_enviado ? 'Enviado ao Admin' : 'Pendente';
-            
+
             rowsHtml += `
                 <tr style="border-bottom: 1px solid #e2e8f0; font-size: 0.85rem;">
                     <td style="padding: 8px 10px; font-weight: 600;">${b.criado_em || 'N/A'}</td>

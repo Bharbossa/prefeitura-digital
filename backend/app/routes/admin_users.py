@@ -73,6 +73,7 @@ def get_pending_users(current_admin = Depends(get_general_admin), db_sql: Sessio
     # Only General Admin can see pending users
     return db_sql.query(Usuario).filter(Usuario.status == StatusUsuario.pendente).all()
 
+@router.get("", response_model=List[UsuarioResponse])
 @router.get("/", response_model=List[UsuarioResponse])
 def get_all_users(current_admin = Depends(get_general_admin), db_sql: Session = Depends(get_db)):
     return db_sql.query(Usuario).all()
@@ -152,15 +153,19 @@ def delete_user(user_id: int, current_admin = Depends(get_general_admin), db_sql
     if not user:
         raise HTTPException(status_code=404, detail="Usuário não encontrado.")
     
-    from ..models.schema import Agendamento, Ocorrencia, Resposta
+    from ..models.schema import Agendamento, Ocorrencia, Resposta, FichaPolicial, FichaConselhoTutelar, ChatIA, LogInstalacaoPWA
     
-    # 1. Delete all Agendamentos
+    # 1. Delete all Agendamentos and ChatIA history
     db_sql.query(Agendamento).filter(Agendamento.usuario_id == user_id).delete()
+    db_sql.query(ChatIA).filter(ChatIA.usuario_id == user_id).delete()
+    db_sql.query(LogInstalacaoPWA).filter(LogInstalacaoPWA.usuario_id == user_id).update({LogInstalacaoPWA.usuario_id: None})
     
-    # 2. Delete all Ocorrencias and their Respostas
+    # 2. Delete all Ocorrencias and their Respostas / Fichas
     ocorrencias = db_sql.query(Ocorrencia).filter(Ocorrencia.usuario_id == user_id).all()
     for oco in ocorrencias:
         db_sql.query(Resposta).filter(Resposta.ocorrencia_id == oco.id).delete()
+        db_sql.query(FichaPolicial).filter(FichaPolicial.ocorrencia_id == oco.id).delete()
+        db_sql.query(FichaConselhoTutelar).filter(FichaConselhoTutelar.ocorrencia_id == oco.id).delete()
         db_sql.delete(oco)
     
     email = user.email
